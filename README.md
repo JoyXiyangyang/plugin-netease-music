@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="./src/main/resources/logo.svg" width="76" height="76" alt="网易云音乐档案标志">
+  <img src="./docs/images/logo.png" width="76" height="76" alt="网易云音乐档案标志">
   <h1>网易云音乐档案</h1>
   <p>在 Halo 博客里，分享最近听过的歌，回看一整年的听歌日历。</p>
   <p>
@@ -10,6 +10,7 @@
   </p>
   <p>
     <strong><a href="https://isaca.cc/music">在线演示</a></strong> ·
+    <a href="https://github.com/JoyXiyangyang/plugin-netease-music/releases/tag/v1.2.0">下载 v1.2.0</a> ·
     <a href="#安装与部署">安装与部署</a> ·
     <a href="#设置公开范围">公开范围</a> ·
     <a href="#主题与接口">主题与接口</a> ·
@@ -20,7 +21,7 @@
 
 在 Halo 控制台用网易云音乐 App 扫码绑定账号，插件会把个人资料、排行、歌单和听歌记录同步到本站。你可以只在后台查看，也可以在 `/music` 分享一部分内容，或让主题在首页放一张「本周常听」歌单。
 
-**打开[演示站 · isaca.cc/music](https://isaca.cc/music)** 查看实际效果。演示站的布局和可见栏目由站点主题与公开设置决定。下面的截图均来自使用模拟数据的测试站。
+**[打开演示站](https://isaca.cc/music)** 查看实际效果。页面布局和可见栏目由站点主题与公开设置决定。下面的截图均来自使用模拟数据的测试站。
 
 ![内置音乐档案页，展示唱片插画、最近播放、听歌日历和历史趋势](./docs/images/music.png)
 
@@ -70,10 +71,17 @@
 
 ### 1. 准备插件和部署文件
 
-**从本仓库获取源码**，在项目根目录执行以下命令。首次构建会下载依赖。
+**首次安装**推荐从 [GitHub Release v1.2.0](https://github.com/JoyXiyangyang/plugin-netease-music/releases/tag/v1.2.0) 下载[完整部署包](https://github.com/JoyXiyangyang/plugin-netease-music/releases/download/v1.2.0/plugin-netease-music-1.2.0.zip)和 [SHA256SUMS](https://github.com/JoyXiyangyang/plugin-netease-music/releases/download/v1.2.0/SHA256SUMS)。按发行说明核对校验值后解压，在解压目录继续第 2 步，无需编译。
+
+已部署同版本私有授权服务的站点可单独下载[插件 JAR](https://github.com/JoyXiyangyang/plugin-netease-music/releases/download/v1.2.0/plugin-netease-music-1.2.0.jar)。Halo 控制台只上传 JAR。GitHub 自动生成的 Source code 压缩包仅含源码。
+
+<details>
+<summary>从源码构建插件和完整部署包</summary>
+
+在终端执行以下命令。首次构建会下载依赖。
 
 ```bash
-git clone https://github.com/JoyXiyangyang/plugin-netease-music.git
+git clone --branch v1.2.0 https://github.com/JoyXiyangyang/plugin-netease-music.git
 cd plugin-netease-music
 ./gradlew clean releaseBundle
 ```
@@ -86,7 +94,7 @@ Windows PowerShell 将最后一条换成 `.\gradlew.bat clean releaseBundle`。�
 | `build/distributions/plugin-netease-music-1.2.0.zip` | 包含 JAR、部署配置、文档和源码，可复制到目标主机部署 |
 | `build/distributions/SHA256SUMS` | 核对 JAR 和完整 ZIP 的 SHA-256 校验值 |
 
-如果你已有完整交付包，可直接解压并在解压目录继续。GitHub 的 **Code → Download ZIP** 提供源码，需要先构建。Halo 安装界面只接收 JAR。
+</details>
 
 ### 2. 部署私有授权服务
 
