@@ -1,0 +1,10 @@
+{
+  "name": "halo-netease-metadata-api",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Local read-only music profile service for Halo",
+  "engines": { "node": ">=24" },
+  "dependencies": {
+    "NeteaseCloudMusicApi": "4.34.1"
+  }
+}

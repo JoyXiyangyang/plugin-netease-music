@@ -1,0 +1,47 @@
+# Merge with the site's Compose project. The Halo service here is named halo228.
+services:
+  halo228:
+    networks: [default, music-auth]
+    secrets:
+      - netease_storage
+      - netease_token
+      - netease_cert
+  netease-bridge:
+    image: halo-netease-bridge:4.34.1
+    build:
+      context: ./deploy/netease-api
+      target: bridge
+    networks: [music-auth]
+    secrets:
+      - netease_token
+      - netease_cert
+      - netease_tls_key
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,noexec,nosuid,nodev,mode=1777
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 64
+    mem_limit: 256m
+    restart: unless-stopped
+    logging:
+      driver: none
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('https').get({host:'127.0.0.1',port:13002,path:'/healthz',servername:'netease-bridge',ca:require('fs').readFileSync('/run/secrets/netease_cert')},r=>process.exit(r.statusCode===200?0:1))"]
+      interval: 20s
+      timeout: 4s
+      start_period: 4s
+      retries: 3
+networks:
+  music-auth: {}
+secrets:
+  netease_cert:
+    file: ./.netease-secrets/bridge.crt
+  netease_tls_key:
+    file: ./.netease-secrets/bridge.key
+  netease_storage:
+    file: ./.netease-secrets/storage.key
+  netease_token:
+    file: ./.netease-secrets/bridge.token

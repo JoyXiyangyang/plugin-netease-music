@@ -1,0 +1,14 @@
+# Optional isolated Halo site. Merge with halo.compose.yaml from the project root.
+# Keep the service name for compatibility with the original overlay.
+services:
+  halo228:
+    image: halohub/halo:${HALO_MUSIC_VERSION:-2.28.0}
+    stop_grace_period: 90s
+    ports:
+      - "127.0.0.1:${HALO_MUSIC_PORT:-18090}:8090"
+    command:
+      - --halo.external-url=http://127.0.0.1:${HALO_MUSIC_PORT:-18090}/
+    volumes:
+      - halo-data:/root/.halo2
+volumes:
+  halo-data:

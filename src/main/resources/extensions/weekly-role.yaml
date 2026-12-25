@@ -1,0 +1,20 @@
+apiVersion: v1alpha1
+kind: Role
+metadata:
+  name: role-template-netease-music-weekly
+  labels:
+    halo.run/role-template: "true"
+    halo.run/hidden: "true"
+    rbac.authorization.halo.run/aggregate-to-anonymous: "true"
+rules:
+  - apiGroups: ["api.netease-music.halo.run"]
+    resources: ["tracks"]
+    resourceNames: ["top"]
+    verbs: ["get"]
+  - apiGroups: ["api.netease-music.halo.run"]
+    resources: ["tracks"]
+    resourceNames: ["liked"]
+    verbs: ["get"]
+  - apiGroups: ["api.netease-music.halo.run"]
+    resources: ["profile", "playlists", "recent", "artists", "daily", "day-tracks", "calendar", "trends", "annual"]
+    verbs: ["list"]

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 252">
+  <title>湖畔夜曲</title>
+  <defs>
+    <linearGradient id="mist" x2="0" y2="1">
+      <stop stop-opacity=".36"/><stop offset="1" stop-opacity=".04"/>
+    </linearGradient>
+    <linearGradient id="water" x2="0" y2="1">
+      <stop stop-opacity=".12"/><stop offset="1" stop-opacity="0"/>
+    </linearGradient>
+    <path id="pine" d="M0 0l-6 15 4-2-8 13 6-2-9 13 9-3-11 15 13-4v8h4v-8l13 4-11-15 9 3-9-13 6 2-8-13 4 2Z"/>
+    <g id="trees">
+      <use href="#pine" transform="translate(0 8) scale(.8)"/>
+      <use href="#pine" transform="translate(15 -6) scale(1.2)"/>
+      <use href="#pine" transform="translate(30 18) scale(.66)"/>
+      <use href="#pine" transform="translate(40 13) scale(.85)"/>
+    </g>
+    <path id="note" d="M0 0v-19l17-5V-6c-1 6-12 8-11 2 .7-3 6-5 9-4v-11L2-15V-1C2 5-10 8-9 3c.5-3 5-5 9-5Z"/>
+  </defs>
+  <circle cx="379" cy="93" r="49" opacity=".26"/>
+  <circle cx="379" cy="93" r="57" fill="none" stroke="black" stroke-dasharray="2 5" opacity=".28"/>
+  <path fill="url(#mist)" d="m13 147 54-24 20 8 60-30 30 13 40-20 35 22 36-8 36 20 42-19 24 10 26-10 51 19 48-20 37 22 31-8 43 23v8H13Z"/>
+  <path fill="url(#mist)" d="M12 150q69-14 124-35l18 10 31-6 58 24 48-11 43 8 34-8 42 7 65-26 25 7 44-20 76 49v6H12Z"/>
+  <path fill="url(#water)" d="M8 154h624L500 225H140Z"/>
+  <g opacity=".62">
+    <use href="#trees" transform="translate(62 92) scale(.9)"/>
+    <use href="#trees" transform="translate(100 113) scale(.6)"/>
+    <use href="#trees" transform="translate(131 131) scale(.4)"/>
+    <use href="#trees" transform="translate(536 112) scale(.7)"/>
+    <path d="m13 151 50-21 54 9 31 8 37 2 35 10H40Z M412 157l29-6 41-14 71-3 38 5 36 13-46 7Z"/>
+    <path d="m472 139 5-37h12l4 37Zm-1-37 3-4h18l3 4Zm5-13 7-6 7 6Zm1 1v8h2v-8Zm10 0v8h2v-8Z"/>
+  </g>
+  <path d="m480 92-107-10v16l107-3Z" opacity=".2"/>
+  <g stroke="black" stroke-linecap="round" fill="none">
+    <path opacity=".38" d="M28 160h577m-470 6h65m-33 4h77m-27-8h44m187 3h76m-46 8h78m-162 4h48m-196 14h75m-108 9h35m156-4h57m-134 14h31m2-43h27m-37 4h65m-52 5h24m-34 6h61m-36 7h33m-25 10h23"/>
+    <path stroke-width="1.6" d="M284 175h49m-54 5h35m-14 5h49m-42-65v48m-55-89q8-1 12 6 1-9 11-11m8-12q4-2 9 4 2-6 8-7m-69 37q5-1 9 4 1-6 7-7"/>
+    <path opacity=".29" d="M78 83c126-123 280 166 474-24M78 90c126-123 280 166 474-24M78 97c126-123 280 166 474-24"/>
+  </g>
+  <use href="#note" transform="translate(161 70) rotate(9) scale(.65)"/>
+  <use href="#note" transform="translate(519 95) rotate(-12) scale(.8)"/>
+  <path d="M279 165h57l-9 7h-39Zm24-35v32h-22Zm8 32v-41l20 41Z"/>
+</svg>

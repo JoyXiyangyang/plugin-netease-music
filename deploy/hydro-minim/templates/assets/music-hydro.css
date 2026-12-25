@@ -1,0 +1,408 @@
+/* Music archive · Hydro-Minim. All colours react to the theme's own switch. */
+.hydro-plugin-page.hydro-music-page {
+  --ink: color-mix(in srgb, var(--hydro-solid) 83%, var(--hydro-accent));
+  --soft: color-mix(in srgb, var(--ink) 68%, var(--hydro-bg));
+  --accent: var(--hydro-accent);
+  --link: color-mix(in srgb, var(--accent) 86%, var(--ink));
+  --line: color-mix(in srgb, var(--ink) 13%, transparent);
+  --rule: color-mix(in srgb, var(--ink) 8%, transparent);
+  --paper: rgb(var(--hydro-paper-rgb) / 78%);
+  --wash: color-mix(in srgb, var(--accent) 8%, transparent);
+  --edge: #ffffffdc;
+  --glow: #ff9f91;
+  --haze: #8c80ff;
+  --cool: #80d6ff;
+  --shadow: 0 14px 42px -20px #4136792b, 0 2px 6px #46337005;
+  --radius: 1.55rem;
+  --pad: clamp(1.25rem, 2.35vw, 2.1rem);
+  --space: clamp(1.15rem, 2vw, 1.65rem);
+  position: relative;
+  isolation: isolate;
+  padding: calc(8rem + env(safe-area-inset-top)) 0 clamp(4rem, 6vw, 7rem);
+  color: var(--ink);
+  font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+[data-hydro-theme="dark"] .hydro-music-page {
+  --edge: rgb(227 224 255 / 10%);
+  --paper: rgb(33 34 52 / 87%);
+  --glow: #bc5c85;
+  --haze: #8060d9;
+  --cool: #3b94b3;
+  --shadow: 0 15px 42px -20px #06061380;
+  --soft: #b4b4ca;
+}
+.hydro-plugin-page.hydro-music-page > .hydro-container { width: min(100% - clamp(3rem, 9vw, 10rem), 73.5rem) }
+
+/* Layered, static sound waves. Keep them behind the album and off the type. */
+.hydro-music-page .music-sky {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: -1;
+  color: var(--accent);
+  background:
+    radial-gradient(ellipse 39% 27rem at 8% 20rem, color-mix(in srgb, var(--haze) 34%, transparent), transparent),
+    radial-gradient(ellipse 34% 25rem at 28% 32rem, color-mix(in srgb, var(--glow) 26%, transparent), transparent),
+    radial-gradient(ellipse 42% 30rem at 91% 29rem, color-mix(in srgb, var(--cool) 23%, transparent), transparent),
+    radial-gradient(ellipse 60% 41rem at 100% 49%, color-mix(in srgb, var(--haze) 17%, transparent), transparent),
+    radial-gradient(ellipse 48% 37rem at 2% 62%, color-mix(in srgb, var(--cool) 15%, transparent), transparent),
+    radial-gradient(ellipse 45% 36rem at 81% 87%, color-mix(in srgb, var(--glow) 13%, transparent), transparent);
+  mask-image: linear-gradient(transparent, black 8rem, black calc(100% - 9rem), transparent);
+}
+.hydro-music-page .music-sky svg {
+  position: absolute;
+  top: 9rem;
+  left: 50%;
+  width: max(100%, 75rem);
+  height: 33rem;
+  transform: translateX(-50%);
+  opacity: .23;
+  stroke-width: .82;
+}
+.hydro-music-page .music-sky svg + svg {
+  top: auto;
+  bottom: 11%;
+  transform: translateX(-50%) scale(-1);
+  opacity: .11;
+}
+.hydro-music-page :is(h1,h2,h3,p,ol,ul,dl,dd,form) { margin: 0; padding: 0 }
+.hydro-music-page :is(ol,ul) { list-style: none }
+.hydro-music-page :is(section,nav,form,.copy,.lead,.spread,.artist-profile) { min-width: 0 }
+.hydro-music-page section { scroll-margin-top: 6.5rem }
+.hydro-music-page a { color: inherit; text-decoration: none }
+.hydro-music-page a[href]:hover { color: var(--link) }
+.hydro-music-page :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px }
+.hydro-music-page .sr-only { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden }
+.hydro-music-page :is(.music-heading,h1,h2,.toc,.heading,.row,.list,.pager,.pair,.tabs,form,.totals,.identity,.legend),
+.hydro-music-page .totals div {
+  display: flex; align-items: center; gap: .85rem;
+}
+.hydro-music-page :is(.music-heading,.heading,.pair) { justify-content: space-between }
+.hydro-music-page :is(.music-heading,.heading,.toc,.pager,.tabs,form,.totals) { flex-wrap: wrap }
+.hydro-music-page :is(.label,.meta,.pager,.count,time,dt,.music-source) { color: var(--soft); font-size: .815rem }
+.hydro-music-page .music-source { text-align: center; margin-top: 2rem; letter-spacing: .08em; font-size: .75rem }
+.hydro-music-page .empty { text-align: center; color: var(--soft); padding-block: 1.6rem; font-size: .85rem }
+.hydro-music-page .music-heading { margin: 0 0 clamp(1.5rem, 2.4vw, 2.25rem); gap: .7rem 1rem }
+.hydro-music-page .music-icon { width: 1.1em; height: 1.1em; flex: none; color: var(--accent) }
+.hydro-music-page h1 { font-size: clamp(1.8rem, 2.75vw, 2.35rem); letter-spacing: -.04em; line-height: 1.35; font-weight: 750; gap: .75rem }
+.hydro-music-page h1 .music-icon { stroke-width: 2.3; width: 1em; height: 1em }
+.hydro-music-page .toc { gap: .2rem clamp(1.05rem, 2.1vw, 1.95rem); color: var(--soft); font-weight: 530 }
+.hydro-music-page .toc:not(:has(a:nth-child(2))) { display: none }
+.hydro-music-page :is(.toc,.tabs,.pair,.pager) a { display: inline-flex; align-items: center; justify-content: center; min-height: 2.15rem }
+.hydro-music-page .toc a { position: relative }
+.hydro-music-page .toc a::after {
+  content: ""; position: absolute; inset: auto 30% 0; height: 2px; background: var(--accent);
+  border-radius: 2px; transform: scaleX(0);
+}
+.hydro-music-page .toc a:is(:hover,:focus-visible)::after { transform: scaleX(1) }
+.hydro-music-page:has(#recent:target) .toc a[href="#recent"],
+.hydro-music-page:has(#calendar:target) .toc a[href="#calendar"],
+.hydro-music-page:has(#trends:target) .toc a[href="#trends"],
+.hydro-music-page:has(#day:target) .toc a[href="#day"],
+.hydro-music-page:has(#artists:target) .toc a[href="#artists"],
+.hydro-music-page:has(#annual:target) .toc a[href="#annual"],
+.hydro-music-page:has(#tracks:target) .toc a[href="#tracks"],
+.hydro-music-page:has(#playlists:target) .toc a[href="#playlists"] { color: var(--link); font-weight: 640 }
+.hydro-music-page :is(.music-sections,.spread) { display: grid; gap: var(--space); grid-template-columns: minmax(0,1fr); align-items: start }
+.hydro-music-page .spread { grid-template-columns: minmax(0, 43fr) minmax(0, 57fr) }
+.hydro-music-page .spread.reverse { grid-template-columns: minmax(0, 57fr) minmax(0, 43fr) }
+.hydro-music-page .spread > :only-child { grid-column: 1/-1; width: min(100%, 52rem); justify-self: center }
+.hydro-music-page .spread > .calendar:only-child { max-width: 36rem }
+.hydro-music-page :is(.insights, .music-layout > section, .spread:not(.insights) > section) {
+  border-radius: var(--radius);
+  border: 1px solid var(--edge);
+  padding: var(--pad);
+  background: var(--paper);
+  box-shadow: var(--shadow);
+}
+.hydro-music-page .heading { margin-bottom: 1rem; min-height: 2.2rem; gap: .5rem .9rem }
+.hydro-music-page h2 { font-size: clamp(1.08rem, 1.62vw, 1.28rem); line-height: 1.4; font-weight: 680; gap: .58rem; letter-spacing: -.018em }
+.hydro-music-page h3 { font-size: .94rem; font-weight: 600 }
+
+/* Album sleeve and profile float on the same field, opposite the track listing. */
+.hydro-music-page .spread.music-hero { align-items: center; column-gap: clamp(1.5rem, 3.7vw, 3.4rem); margin-bottom: .75rem }
+.hydro-music-page .lead { text-align: center; padding-block: 1.7rem .6rem }
+.hydro-music-page .record-art {
+  position: relative; isolation: isolate; width: min(91%, 27rem); margin-inline: auto;
+  transform: rotate(-5deg); transform-origin: 48% 55%;
+}
+.hydro-music-page .record-art::before {
+  content: ""; position: absolute; z-index: -1; aspect-ratio: 1; width: 93%; top: 50%; left: 62%;
+  transform: translate(-50%, -50%); border-radius: 50%;
+  background: repeating-radial-gradient(circle closest-side, transparent 0 12px, currentColor 12.5px 13px);
+  color: color-mix(in srgb, var(--accent) 20%, transparent);
+  mask-image: linear-gradient(110deg, #0004, black 65%, #0005);
+}
+.hydro-music-page .sleeve {
+  display: block; width: 100%; height: auto;
+  filter: drop-shadow(0 20px 15px #29224630) drop-shadow(0 4px 4px #17163524);
+}
+.hydro-music-page .artist-profile { margin-top: clamp(2.4rem, 3.75vw, 3.3rem) }
+.hydro-music-page .identity { justify-content: center; font-size: 1.12rem; font-weight: 670; gap: .7rem }
+.hydro-music-page .identity img { width: 2.3rem; height: 2.3rem; border-radius: 50%; object-fit: cover; border: 2px solid var(--edge); box-shadow: 0 2px 8px #22104518 }
+.hydro-music-page .totals { justify-content: center; margin-top: .95rem; gap: .6rem clamp(.7rem, 1.5vw, 1.55rem) }
+.hydro-music-page .totals div { gap: .45rem; align-items: baseline }
+.hydro-music-page .totals dd { font-size: 1.07rem; font-weight: 630 }
+.hydro-music-page .totals .sr-only + dd { font-size: .76rem; border-radius: .52rem; padding: .1rem .55rem; color: var(--link); background: var(--wash) }
+.hydro-music-page .compact .lead { display: flex; align-items: center; justify-content: center; gap: 2.25rem; padding-bottom: 1.5rem }
+.hydro-music-page .compact .record-art { width: min(30vw, 13rem); margin: 0 }
+.hydro-music-page .compact .artist-profile { margin: 0 }
+.hydro-music-page .compact.profile-only .lead { display: block }
+.hydro-music-page .profile-only .record-art { width: min(88%, 22rem); margin: 1rem auto 2.5rem }
+.hydro-music-page .music-hero:has(.empty) .record-art { max-width: 16rem }
+.hydro-music-page #recent {
+  background: color-mix(in srgb, var(--paper) 94%, transparent);
+  backdrop-filter: blur(22px); padding-block: 1.45rem 1.2rem;
+}
+.hydro-music-page #recent .heading { margin-bottom: .85rem }
+.hydro-music-page #recent .label { font-size: .78rem }
+.hydro-music-page .row, .hydro-music-page .list { gap: 1rem; min-height: 2.9rem; padding: .57rem 0 }
+.hydro-music-page li + li { border-top: 1px solid var(--rule) }
+.hydro-music-page :is(.row,.list):hover { color: var(--link) }
+.hydro-music-page :is(.name,.meta) { display: block }
+.hydro-music-page .name { font-size: .94rem; font-weight: 530 }
+.hydro-music-page .num { font: 500 .79rem/1.5 ui-monospace, Consolas, monospace; color: var(--soft); min-width: 1.4rem }
+.hydro-music-page .copy { flex: 1 }
+.hydro-music-page time { flex: none; font-size: .76rem }
+.hydro-music-page #recent ol { border-block: 1px solid var(--line) }
+.hydro-music-page #recent .row { gap: clamp(.8rem, 1.7vw, 1.6rem); min-height: 3.02rem }
+.hydro-music-page :is(#recent,.day-list) .copy { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .1rem 1.12rem }
+.hydro-music-page #recent .name { font-size: .97rem; font-weight: 570 }
+.hydro-music-page #recent .meta { font-size: .84rem }
+.hydro-music-page #recent .num { color: var(--link) }
+.hydro-music-page .pager { justify-content: flex-end; gap: .9rem; padding-top: .85rem; border-top: 1px solid var(--line); font-size: .775rem }
+.hydro-music-page .end .pager { border-top: 0 }
+.hydro-music-page .pager a { color: var(--link); font-weight: 540; border-radius: 2rem; padding-inline: .9rem; background: var(--wash) }
+.hydro-music-page .pager a:hover { background: var(--link); color: var(--hydro-solid-contrast) }
+.hydro-music-page .pair a { width: 2rem; font: 1.45rem/1 system-ui; border-radius: 50% }
+.hydro-music-page .pair a:hover { background: var(--wash) }
+.hydro-music-page .count { flex: none; font-size: .79rem }
+.hydro-music-page .count b { font-weight: 550; color: var(--ink) }
+
+/* Calendar and trend share one spread, separated by a fine rule. */
+.hydro-music-page .insights { column-gap: calc(2 * var(--pad)); position: relative }
+.hydro-music-page .insights > section + section { position: relative }
+.hydro-music-page .insights > section + section::before {
+  content: ""; position: absolute; inset: 0 auto 0 calc(-1 * var(--pad)); border-left: 1px solid var(--line);
+}
+.hydro-music-page .insights:has(> :only-child) { width: min(100%, 52rem); justify-self: center }
+.hydro-music-page .insights:has(> .calendar:only-child) { max-width: 38rem }
+.hydro-music-page form { gap: .5rem }
+.hydro-music-page :is(input,select,button) {
+  min-width: 0; max-width: 100%; min-height: 2.2rem; padding: .25rem .6rem;
+  border: 1px solid var(--line); border-radius: .7rem; background: transparent;
+  font: inherit; font-size: .8rem; color: var(--ink);
+}
+.hydro-music-page :is(select,button) { cursor: pointer }
+.hydro-music-page option { background: var(--hydro-bg) }
+.hydro-music-page button { color: var(--link); background: var(--wash); font-weight: 600; border-color: transparent; padding-inline: .9rem }
+.hydro-music-page :is(input,select,button):hover { border-color: var(--accent) }
+.hydro-music-page .heat { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 6px; text-align: center; line-height: 1; margin: .65rem 0 1rem }
+.hydro-music-page .heat > span { font-size: .8rem; padding-bottom: .6rem; color: var(--soft) }
+.hydro-music-page .tile { display: grid; place-items: center; min-height: 2.35rem; border-radius: .56rem; position: relative }
+.hydro-music-page .tile sup { position: absolute; top: 3px; right: 5px; font-size: 12px; line-height: 1 }
+.hydro-music-page .v0 { background: var(--wash) }
+.hydro-music-page .v1 { background: color-mix(in srgb, var(--accent) 18%, transparent) }
+.hydro-music-page .v2 { background: color-mix(in srgb, var(--accent) 36%, transparent) }
+.hydro-music-page .v3 { background: var(--accent); color: var(--hydro-solid-contrast) }
+.hydro-music-page .v4 { background: color-mix(in srgb, var(--accent) 46%, var(--ink)); color: var(--hydro-solid-contrast) }
+.hydro-music-page .gap { background: repeating-linear-gradient(-45deg, transparent 0 4px, var(--rule) 4px 6px) }
+.hydro-music-page .tile[aria-current] { outline: 2px solid var(--accent); outline-offset: 1px }
+.hydro-music-page a.tile[href]:is(:hover,:focus-visible) { color: var(--ink); background: var(--hydro-bg); outline: 2px solid var(--accent); outline-offset: 1px }
+.hydro-music-page .legend { gap: .3rem }
+.hydro-music-page .legend i { width: .88rem; height: .7rem; border-radius: .2rem }
+.hydro-music-page .calendar form { margin-top: 1.15rem }
+.hydro-music-page .calendar input { flex: 1 1 8rem }
+.hydro-music-page .plot { position: relative; margin: 1.15rem 6px 1.2rem 2.2rem; color: var(--accent) }
+.hydro-music-page .plot svg { display: block; overflow: visible; width: 100%; aspect-ratio: 1000/360 }
+.hydro-music-page .plot :is(line,polyline) { vector-effect: non-scaling-stroke }
+.hydro-music-page .plot line { stroke: var(--line); stroke-dasharray: 4 4 }
+.hydro-music-page .plot polygon { fill: url(#trend-wash) }
+.hydro-music-page .plot polyline { fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linejoin: round }
+.hydro-music-page .plot circle { fill: currentColor }
+.hydro-music-page .plot circle:hover { stroke: currentColor; stroke-width: 10; stroke-opacity: .25 }
+.hydro-music-page .scale { position: absolute; inset: 8.333% auto 8.333% -2.2rem; display: flex; flex-direction: column; justify-content: space-between; line-height: 0; font-size: .76rem; color: var(--soft) }
+.hydro-music-page .trend .pair { margin-left: 2.2rem; font-size: .76rem }
+.hydro-music-page .facts { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 1.1rem .6rem; margin: 1.4rem 0 1rem }
+.hydro-music-page .facts dd { font-size: 1.62rem; font-weight: 630; line-height: 1.3; margin-top: .4rem; letter-spacing: -.02em }
+.hydro-music-page .day-list h3 { margin: 1rem 0 .25rem }
+.hydro-music-page .day-list .empty { padding: .65rem 0; text-align: left }
+.hydro-music-page #day .facts { background: var(--wash); margin: .45rem 0 1rem; border-radius: 1rem; padding: 1.1rem; text-align: center }
+.hydro-music-page #artists .row { min-height: 2.72rem; padding: .5rem 0; gap: .85rem }
+.hydro-music-page #artists .row:nth-child(-n+3) .num { font-weight: 700; color: var(--link) }
+.hydro-music-page #artists .count { min-width: 3.2rem; text-align: end }
+.hydro-music-page .artist-level {
+  appearance: none; width: 28%; height: .34rem; border-radius: 1rem;
+  border: 0; background: var(--rule);
+}
+.hydro-music-page .artist-level::-webkit-meter-bar { border: 0; height: 100%; background: transparent }
+.hydro-music-page .artist-level::-webkit-meter-optimum-value { background: var(--accent); border-radius: .55rem }
+.hydro-music-page .artist-level::-moz-meter-bar { background: var(--accent); border-radius: .55rem }
+.hydro-music-page #artists .pager { margin-top: auto }
+.hydro-music-page #artists:only-child ol { display: grid; grid-template-columns: 1fr 1fr; column-gap: 2rem }
+
+/* Annual cover. The existing journal stylesheet supplies the charts and disclosure tables. */
+.hydro-music-page .music-layout { --chart-ink: var(--link); --chart-radius: 1.1rem }
+.hydro-music-page #annual .heading { margin-bottom: 1.4rem }
+.hydro-music-page #annual .year-sleeve {
+  background:
+    radial-gradient(ellipse 42% 180% at 90% 104%, #f3ac94 0%, transparent 76%),
+    radial-gradient(ellipse 62% 175% at 68% 125%, #a88aee 8%, transparent 82%),
+    linear-gradient(105deg, #282347, #51468e 57%, #998bca);
+  color: #fff; padding: clamp(1.4rem, 3.4vw, 3.4rem);
+}
+.hydro-music-page .year-sleeve::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: repeating-radial-gradient(circle at 77% 60%, transparent 0 8px, #fff3 8.4px 9px);
+  mask-image: linear-gradient(95deg, transparent 10%, black 80%); opacity: .68;
+}
+.hydro-music-page .music-layout #annual h3::before { display: none }
+.hydro-music-page .music-layout #annual .year-cover-copy h3 { margin-block: .6rem .85rem; letter-spacing: .02em }
+.hydro-music-page .music-layout #annual .year-cover-copy h3 b { color: white; font-size: 1.95em; margin-inline: .1em }
+.hydro-music-page .year-cover-copy > span { color: #ffffffcf }
+.hydro-music-page .year-disc { width: min(36%, 21rem); top: 58%; right: 8%; box-shadow: 0 0 0 1px #101012, 0 12px 40px #15103366 }
+.hydro-music-page .year-disc b { color: #302149; background: radial-gradient(circle, #221c34 5%, #fff 6% 7%, transparent 8%), #fdd1c0 }
+.hydro-music-page #annual .facts { padding-inline: 2%; gap: 1rem }
+.hydro-music-page #annual .facts dd { font-size: clamp(1.4rem, 2.4vw, 2.05rem) }
+.hydro-music-page .year-coverage { padding: .75rem 2% 1.2rem; color: var(--soft) }
+.hydro-music-page .year-coverage meter { height: .32rem }
+.hydro-music-page .year-charts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 2.6rem }
+.hydro-music-page .year-charts .year-part:only-child { grid-column: 1/-1 }
+.hydro-music-page .year-charts .year-part { min-width: 0 }
+.hydro-music-page .year-charts .year-bars { gap: 2px }
+.hydro-music-page .year-charts .bar-pair { height: 8rem }
+.hydro-music-page .year-charts .hours .bar-pair i { border-radius: 1rem 1rem 0 0 }
+.hydro-music-page .year-charts .peak-times { font-size: .8rem; display: flex; gap: .55rem; flex-wrap: wrap; color: var(--link) }
+.hydro-music-page .year-charts summary { font-size: .8rem; color: var(--soft) }
+.hydro-music-page .year-charts summary:hover { color: var(--link) }
+.hydro-music-page .year-lists { column-gap: 2.6rem }
+.hydro-music-page .year-lists > .year-part:not(:only-child) { grid-row: span 2 }
+.hydro-music-page .year-lists .row { min-height: 2.85rem }
+.hydro-music-page .year-lists .copy:has(.meta) { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .1rem .8rem }
+
+/* Collection artwork and tabs */
+.hydro-music-page .tabs { gap: .2rem; font-size: .82rem; color: var(--soft) }
+.hydro-music-page .tabs a { padding: 0 .75rem; border-radius: 1.1rem }
+.hydro-music-page .tabs a[aria-current] { color: var(--link); background: var(--wash); font-weight: 640 }
+.hydro-music-page .tabs small { margin-left: .35rem }
+.hydro-music-page .collection :is(.row,.list) { min-height: 3.8rem }
+.hydro-music-page .cover {
+  display: inline-grid; place-items: center; width: 2.8rem; height: 2.8rem; flex: none;
+  border-radius: .6rem; overflow: hidden; background: var(--wash); box-shadow: 0 2px 5px #1811280c;
+}
+.hydro-music-page .list .cover {
+  width: 4.4rem; height: 4.4rem; border-radius: .7rem;
+  box-shadow: 0 3px 12px #18112815, 3px -3px 0 -1px var(--hydro-bg), 5px -5px 0 -1px var(--line);
+}
+.hydro-music-page .cover::before { content: "♫"; font-size: 1.15rem; color: var(--soft) }
+.hydro-music-page .cover::before, .hydro-music-page .cover img { grid-area: 1/1 }
+.hydro-music-page .cover img { width: 100%; height: 100%; object-fit: cover; min-width: 0 }
+.hydro-music-page .list::after { content: "↗"; color: var(--soft) }
+.hydro-music-page #playlists .list { gap: 1.3rem }
+.hydro-music-page #playlists .list .meta { margin-top: .28rem }
+.hydro-music-page .collection .pager { margin-top: auto }
+.hydro-music-page #tracks .row:nth-child(-n+3) .num { font-weight: 700; color: var(--link) }
+
+
+@media (min-width: 901px) {
+  .hydro-music-page .music-sections:has(> .compact + .collections > :only-child) {
+    grid-template-columns: minmax(0, 38fr) minmax(0, 62fr);
+  }
+  .hydro-music-page .music-sections:has(> .compact + .collections > :only-child) .lead { display: block; padding-block: 2rem }
+  .hydro-music-page .music-sections:has(> .compact + .collections > :only-child) .record-art { width: 88%; margin: 1.7rem auto 3rem }
+  .hydro-music-page .daily-pair .day-list:not(:has(li)) + .music-art { margin-top: 1.25rem }
+}
+@media (max-width: 1120px) {
+  .hydro-music-page .toc { gap: .2rem .95rem }
+  .hydro-music-page .totals { gap: .45rem .85rem }
+  .hydro-music-page .row, .hydro-music-page #recent .row, .hydro-music-page .list { gap: .7rem }
+  .hydro-music-page .heat { gap: 4px }
+  .hydro-music-page .year-charts { grid-template-columns: minmax(0,1fr) }
+}
+@media (max-width: 900px) {
+  .hydro-plugin-page.hydro-music-page { padding-top: calc(6.7rem + env(safe-area-inset-top)) }
+  .hydro-plugin-page.hydro-music-page > .hydro-container { width: min(100% - 2.5rem, 43rem) }
+  .hydro-music-page .music-heading { gap: .6rem; margin-bottom: 1.4rem }
+  .hydro-music-page .toc { gap: .1rem .9rem; font-size: .83rem }
+  .hydro-music-page .spread, .hydro-music-page .spread.reverse { grid-template-columns: minmax(0,1fr) }
+  .hydro-music-page .spread.music-hero { row-gap: 1.45rem; margin: 0 }
+  .hydro-music-page .lead { padding-block: .9rem .2rem }
+  .hydro-music-page .record-art { width: min(75%, 19rem) }
+  .hydro-music-page .artist-profile { margin-top: 2rem }
+  .hydro-music-page .totals { margin-top: .65rem }
+  .hydro-music-page .heading { margin-bottom: .75rem }
+  .hydro-music-page .spread > .calendar:only-child { max-width: 100% }
+  .hydro-music-page .insights > section + section { border-top: 1px solid var(--line); padding-top: 1.35rem }
+  .hydro-music-page .insights > section + section::before { display: none }
+  .hydro-music-page .heat { margin-top: 1rem }
+  .hydro-music-page .plot { margin-top: 1rem }
+  .hydro-music-page .music-sky svg { top: 10rem; height: 25rem; width: 62rem }
+  .hydro-music-page .music-sky svg + svg { top: auto }
+  .hydro-music-page .music-sky { background-size: 180% 100%; background-position: 30% 0 }
+  .hydro-music-page .year-lists { column-gap: 1.35rem }
+}
+@media (max-width: 700px) {
+  .hydro-plugin-page.hydro-music-page { padding-top: calc(6.05rem + env(safe-area-inset-top)); --radius: 1.2rem; --pad: 1.1rem }
+  .hydro-plugin-page.hydro-music-page > .hydro-container { width: calc(100% - 2rem) }
+  .hydro-music-page .music-heading { gap: .4rem; margin-bottom: .8rem }
+  .hydro-music-page h1 { font-size: 1.7rem; gap: .56rem }
+  .hydro-music-page .toc { width: 100%; gap: .18rem .8rem }
+  .hydro-music-page .toc:has(a:nth-child(7)) { justify-content: space-between }
+  .hydro-music-page .toc:has(a:nth-child(5)) span { display: none }
+  .hydro-music-page .compact .lead { display: block; padding-block: .65rem .25rem }
+  .hydro-music-page .compact .record-art { width: min(75%, 15rem); margin: auto }
+  .hydro-music-page .compact .artist-profile { margin-top: 1.85rem }
+  .hydro-music-page :is(dt,.meta,.label,.pager) { font-size: .76rem }
+  .hydro-music-page .identity { font-size: 1rem }
+  .hydro-music-page .identity img { width: 2rem; height: 2rem }
+  .hydro-music-page .totals dd { font-size: .94rem }
+  .hydro-music-page .num { min-width: 1.1rem }
+  .hydro-music-page #recent { padding-block: 1rem }
+  .hydro-music-page #recent .name { font-size: .94rem }
+  .hydro-music-page #recent .meta { font-size: .8rem }
+  .hydro-music-page #recent .copy { flex-direction: column; gap: 0 }
+  .hydro-music-page time { max-width: 5.1rem; text-align: right }
+  .hydro-music-page .pair { gap: .5rem }
+  .hydro-music-page .facts { grid-template-columns: 1fr 1fr }
+  .hydro-music-page .facts dd { font-size: 1.35rem }
+  .hydro-music-page #artists:only-child ol { display: block }
+  .hydro-music-page .tile { min-height: 2.1rem; font-size: .81rem }
+  .hydro-music-page .tile sup { top: 1px; right: 2px }
+  .hydro-music-page .tabs { gap: .25rem }
+  .hydro-music-page .tabs a { padding-inline: .5rem }
+  .hydro-music-page #annual .year-sleeve { padding: 1.35rem 1rem; background-position: 15% 50%; background-size: 135% 100% }
+  .hydro-music-page #annual .year-sleeve .year-cover-copy { width: 75% }
+  .hydro-music-page .music-layout #annual .year-cover-copy h3 { font-size: 1.02rem }
+  .hydro-music-page .year-disc { right: -18%; width: 48%; top: 50% }
+  .hydro-music-page .year-charts .bar-pair { height: 4.75rem }
+  .hydro-music-page .year-coverage { padding-bottom: .25rem }
+  .hydro-music-page .list .cover { width: 3.4rem; height: 3.4rem }
+}
+@media (max-width: 380px) {
+  .hydro-plugin-page.hydro-music-page { --pad: .9rem; --space: .95rem }
+  .hydro-plugin-page.hydro-music-page > .hydro-container { width: calc(100% - 1.4rem) }
+  .hydro-music-page .toc { gap: .12rem clamp(.45rem, 2.5vw, .75rem); font-size: .8rem }
+  .hydro-music-page .tabs small { display: none }
+  .hydro-music-page .totals { gap: .45rem }
+  .hydro-music-page .row, .hydro-music-page #recent .row, .hydro-music-page .list { gap: .5rem }
+  .hydro-music-page .tile { font-size: .75rem }
+  .hydro-music-page #artists .row { gap: .55rem }
+  .hydro-music-page .artist-level { width: 21% }
+  .hydro-music-page form { gap: .35rem }
+  .hydro-music-page :is(input,select,button) { padding-inline: .36rem }
+  .hydro-music-page .calendar input { flex-basis: 7rem }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  [data-hydro-motion="on"] .hydro-music-page :is(.record-art,.cover,.toc a::after) { transition: transform .38s ease-out }
+  [data-hydro-motion="on"] .hydro-music-page .record-art:hover { transform: rotate(-2deg) translateY(-.3rem) }
+  [data-hydro-motion="on"] .hydro-music-page .list:hover .cover { transform: translateY(-.2rem) rotate(-3deg) }
+}
+@media (forced-colors: active) {
+  .hydro-music-page .tile { border: 1px solid CanvasText }
+  .hydro-music-page .plot :is(line,polyline) { stroke: CanvasText }
+  .hydro-music-page .plot circle { fill: CanvasText }
+  .hydro-music-page .music-sky { display: none }
+}

@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="https://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title th:text="|音乐档案 · ${site.title}|">音乐档案</title>
+  <meta name="color-scheme" content="light dark">
+  <link rel="stylesheet" href="/plugins/plugin-netease-music/assets/music/archive.css?v=1.2.0">
+  <link rel="stylesheet" href="/plugins/plugin-netease-music/assets/music/journal.css?v=1.2.0">
+</head>
+<body th:with="j=${music.listening},pr=${music.profile},recent=${j != null and j.recent != null},hasDay=${j != null and (j.daily != null or j.dayTracks != null)}">
+<header id="title">
+  <h1><a class="brand" href="/" th:title="|返回 ${site.title}|" aria-label="音乐档案，返回博客首页">音乐档案</a></h1>
+  <nav class="toc" aria-label="音乐档案目录">
+    <a th:if="${recent}" href="#recent">最近<span>播放</span></a>
+    <a th:if="${j != null and j.calendar != null}" href="#calendar"><span>听歌</span>日历</a>
+    <a th:if="${j != null and j.trends != null}" href="#trends"><span>历史</span>趋势</a>
+    <a th:if="${hasDay}" href="#day">每日</a>
+    <a th:if="${j != null and j.artists != null}" href="#artists"><span>常听</span>歌手</a>
+    <a th:if="${j != null and j.annual != null}" href="#annual">年<span>度</span>报<span>告</span></a>
+    <a th:if="${music.songs != null}" href="#tracks">歌曲</a>
+    <a th:if="${music.lists != null}" href="#playlists">歌单</a>
+  </nav>
+</header>
+<main class="music-layout">
+  <div class="spread hero" th:classappend="${!recent ? (j == null and music.songs == null and music.lists == null ? 'compact profile-only' : 'compact') : ''}">
+    <div class="lead">
+      <img class="sleeve" src="/plugins/plugin-netease-music/assets/music/sleeve.svg?v=1.2.0" width="456" height="320" alt="">
+      <div th:if="${pr != null}">
+        <div class="identity" th:if="${pr.avatar != null or pr.nickname != null}">
+          <img th:if="${pr.avatar != null}" th:src="${pr.avatar}" alt="" referrerpolicy="no-referrer">
+          <span th:if="${pr.nickname != null}" th:text="${pr.nickname}"></span>
+        </div>
+        <dl class="totals" th:if="${pr.level != null or pr.listenSongs != null or pr.likeCount != null}">
+          <div th:if="${pr.level != null}"><dt class="sr-only">网易云等级</dt><dd th:text="|Lv.${pr.level}|"></dd></div>
+          <div th:if="${pr.listenSongs != null}"><dt>累计听歌</dt><dd th:text="${pr.listenSongs}"></dd></div>
+          <div th:if="${pr.likeCount != null}"><dt>喜欢的歌</dt><dd th:text="${pr.likeCount}"></dd></div>
+        </dl>
+      </div>
+    </div>
+    <section id="recent" th:if="${recent}" th:with="r=${j.recent}">
+      <div class="heading"><h2>最近播放</h2><span class="label" th:text="|已记录 ${r.total} 条|"></span></div>
+      <p class="empty" th:if="${r.total == 0}">暂时没有可展示的播放记录</p>
+      <ol th:if="${r.total > 0}">
+        <li class="row" th:each="t,s : ${r.tracks}">
+          <span class="num" th:text="${#numbers.formatInteger((r.page - 1)*r.size + s.count,2)}"></span>
+          <div class="copy"><span class="name" th:text="${t.title}"></span><span class="meta" th:text="${#strings.listJoin(t.artists,' / ')}"></span></div>
+          <time th:if="${t.playedAt != null}" th:datetime="${t.playedAt}" th:text="${#strings.replace(#strings.substring(t.playedAt,0,16),'T',' ')}"></time>
+        </li>
+      </ol>
+      <div class="end">
+        <p class="caption" th:text="${r.coverage}"></p>
+        <nav class="pager" aria-label="最近播放分页" th:if="${r.total > r.size}">
+          <a th:if="${r.page > 1}" th:href="|/music?recentPage=${r.page - 1}#recent|">上一页</a>
+          <span th:text="|第 ${r.page} 页|"></span>
+          <a th:if="${r.page * r.size < r.total}" th:href="|/music?recentPage=${r.page + 1}#recent|">下一页</a>
+        </nav>
+      </div>
+    </section>
+  </div>
+  <th:block th:if="${j != null}">
+    <div class="spread" th:if="${j.calendar != null or j.trends != null}">
+      <section id="calendar" class="calendar" th:if="${j.calendar != null}">
+        <div class="heading"><h2>听歌日历</h2>
+          <nav class="pair">
+            <a th:if="${j.previousMonth != null}" aria-label="上月" th:href="|/music?date=${j.previousMonth}-01&amp;metric=${j.metric}&amp;days=${j.days}#calendar|">‹</a>
+            <span th:text="${j.month}"></span>
+            <a th:if="${j.nextMonth != null}" aria-label="下月" th:href="|/music?date=${j.nextMonth}-01&amp;metric=${j.metric}&amp;days=${j.days}#calendar|">›</a>
+          </nav>
+        </div>
+        <div class="heat">
+          <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+          <a class="tile" th:each="p,s : ${j.calendar.points}"
+             th:style="${s.first}? |grid-column:${j.offset}|"
+             th:classappend="${p.value == null ? 'gap' : 'v' + p.value}"
+             th:with="tip=${p.date + (p.limited ? ' · 受限' : (p.value == null ? ' · 缺失' : ' · 强度 ' + p.value)) + (p.provisional ? ' · 待结算' : '')}"
+             th:title="${tip}"
+             th:attr="href=${hasDay}? |/music?date=${p.date}&amp;metric=${j.metric}&amp;days=${j.days}#day|,
+                      aria-label=${tip},aria-current=${p.date == j.date ? 'date' : null}">
+            <th:block th:text="${s.count}"></th:block>
+            <sup th:if="${p.provisional or p.limited}" th:text="${p.limited ? '!' : '·'}"></sup>
+          </a>
+        </div>
+        <div class="pair">
+          <span class="legend label">低<i class="v0"></i><i class="v1"></i><i class="v2"></i><i class="v3"></i><i class="v4"></i>高</span>
+          <span class="label" th:text="${j.metricLabel}"></span>
+        </div>
+        <p class="caption"><span th:text="${j.calendar.coverage}"></span>。斜纹表示数据缺失，叹号表示受限，圆点表示待结算。</p>
+        <form method="get" action="/music#calendar">
+          <input type="hidden" name="days" th:if="${j.trends != null}" th:value="${j.days}">
+          <input type="month" name="month" aria-label="日历月份" th:value="${j.month}" min="2010-01" th:max="${#strings.substring(j.today,0,7)}">
+          <select name="metric" aria-label="日历指标">
+            <option value="music" th:selected="${j.metric == 'music'}">音乐时长</option>
+            <option value="plays" th:selected="${j.metric == 'plays'}">记录次数</option>
+            <option value="songs" th:selected="${j.metric == 'songs'}">不同歌曲</option>
+            <option value="artists" th:selected="${j.metric == 'artists'}">歌手数</option>
+          </select>
+          <button>查看</button>
+        </form>
+        <div class="music-art shore" aria-hidden="true"></div>
+      </section>
+      <section class="trend" id="trends" th:if="${j.trends != null}">
+        <div class="heading"><h2>历史趋势</h2>
+          <form method="get" action="/music#trends">
+            <input type="hidden" name="month" th:if="${j.calendar != null}" th:value="${j.month}">
+            <input type="hidden" name="date" th:if="${hasDay}" th:value="${j.date}">
+            <select name="metric" aria-label="趋势指标">
+              <option value="music" th:selected="${j.metric == 'music'}">音乐时长</option>
+              <option value="plays" th:selected="${j.metric == 'plays'}">记录次数</option>
+              <option value="songs" th:selected="${j.metric == 'songs'}">不同歌曲</option>
+              <option value="artists" th:selected="${j.metric == 'artists'}">歌手数</option>
+            </select>
+            <select name="days" aria-label="趋势时段">
+              <option th:each="d : ${ {7,30,90,365} }" th:selected="${d == j.days}" th:value="${d}" th:text="|近 ${d} 天|"></option>
+            </select>
+            <button>查看</button>
+          </form>
+        </div>
+        <div class="plot" th:if="${j.usable > 0}">
+          <div class="scale" aria-hidden="true"><span>100</span><span>50</span><span>0</span></div>
+          <svg role="img" th:attr="aria-label=|${j.metricLabel}相对指数，最高为 100|" viewBox="0 0 1000 360" preserveAspectRatio="none">
+            <g transform="translate(0 6) scale(1 3)">
+              <line x2="1000" y1="8" y2="8"/><line x2="1000" y1="58" y2="58"/><line x2="1000" y1="108" y2="108"/>
+              <polygon th:each="s : ${j.segments}" th:attr="points=${s.areaCoordinates}"></polygon>
+              <polyline th:each="s : ${j.segments}" th:attr="points=${s.coordinates}"></polyline>
+            </g>
+            <circle th:each="d : ${j.dots}" th:attr="cx=${d.x},cy=${6 + d.y * 3},r=${j.days > 90 ? 2 : 4.5}"><title th:text="${d.label}"></title></circle>
+          </svg>
+        </div>
+        <p class="empty" th:if="${j.usable == 0}">所选时段暂无可用数据</p>
+        <div class="music-art shore" aria-hidden="true" th:if="${j.usable == 0}"></div>
+        <div class="pair label"><span th:text="${j.trends.from}"></span><span th:text="${j.trends.through}"></span></div>
+        <p class="caption" th:text="|${j.trends.coverage}。峰值为 100，可用 ${j.usable} 天，待结算 ${j.pending} 天。缺失与受限处留空。|"></p>
+      </section>
+    </div>
+    <div class="spread reverse" th:if="${hasDay or j.artists != null}">
+      <section id="day" th:if="${hasDay}" th:with="d=${j.daily},r=${j.dayTracks}">
+        <div class="heading">
+          <h2 th:text="${d == null ? '每日曲目' : '每日听歌统计'}"></h2>
+          <form action="/music#day" method="get">
+            <input type="hidden" name="days" th:if="${j.trends != null}" th:value="${j.days}">
+            <input type="hidden" name="metric" th:if="${j.calendar != null or j.trends != null}" th:value="${j.metric}">
+            <input type="date" aria-label="听歌日期" min="2010-01-01" th:max="${j.today}" th:value="${j.date}" name="date">
+            <button>查看</button>
+          </form>
+        </div>
+        <th:block th:if="${d != null}">
+          <dl class="facts">
+            <div><dt>已记录次数</dt><dd th:text="${d.recordedPlays ?: '—'}"></dd></div>
+            <div><dt>不同歌曲</dt><dd th:text="${d.distinctSongs ?: '—'}"></dd></div>
+            <div><dt>已识别歌手</dt><dd th:text="${d.knownArtists ?: '—'}"></dd></div>
+            <div><dt>时长原值</dt><dd th:text="${d.musicDurationRaw ?: '—'}"></dd></div>
+          </dl>
+          <p class="caption"><span th:text="${d.coverage}"></span>，时长单位待确认。<span th:if="${d.limited}">报表受限。</span><span th:if="${d.provisional}">报表待结算。</span><span th:if="${d.incompleteCredits}">部分歌手信息缺失。</span></p>
+        </th:block>
+        <div class="day-list" th:if="${r != null}">
+          <h3 th:if="${d != null}">每日曲目</h3>
+          <p class="caption" th:text="${r.total == 0 and !r.expired ? '当日暂无可用曲目记录' : r.coverage}"></p>
+          <ol>
+            <li class="row" th:each="t : ${r.tracks}">
+              <div class="copy"><span class="name" th:text="${t.title}"></span><span class="meta" th:text="${#strings.listJoin(t.artists,' / ')}"></span></div>
+              <time th:if="${t.playedAt != null}" th:datetime="${t.playedAt}" th:text="${#strings.substring(t.playedAt,11,16)}"></time>
+            </li>
+          </ol>
+          <nav class="pager" aria-label="当日曲目分页" th:if="${r.total > r.size}">
+            <a th:if="${r.page > 1}" th:href="|/music?date=${r.date}&amp;metric=${j.metric}&amp;days=${j.days}&amp;dayPage=${r.page - 1}#day|">上一页</a>
+            <span th:text="|第 ${r.page} 页|"></span>
+            <a th:if="${r.page * r.size < r.total}" th:href="|/music?date=${r.date}&amp;metric=${j.metric}&amp;days=${j.days}&amp;dayPage=${r.page + 1}#day|">下一页</a>
+          </nav>
+        </div>
+        <div class="music-art shore" aria-hidden="true"></div>
+      </section>
+      <section id="artists" th:if="${j.artists != null}" th:with="a=${j.artists}">
+        <div class="heading"><h2>常听歌手</h2><span class="label">近 90 天</span></div>
+        <ol>
+          <li class="row" th:each="artist : ${a.items}">
+            <span class="num" th:text="${#numbers.formatInteger(artist.rank,2)}"></span>
+            <span class="name copy" th:text="${artist.name}"></span>
+            <span class="count" th:text="|${artist.plays} 次|"></span>
+          </li>
+        </ol>
+        <nav class="pager" aria-label="常听歌手分页" th:if="${a.total > a.size}">
+          <a th:if="${a.page > 1}" th:href="|/music?artistPage=${a.page - 1}#artists|">上一页</a>
+          <span th:text="|第 ${a.page} 页|"></span>
+          <a th:if="${a.page * a.size < a.total}" th:href="|/music?artistPage=${a.page + 1}#artists|">下一页</a>
+        </nav>
+        <p class="caption" th:text="|${a.from} 至 ${a.through}，有记录 ${a.days} 天。${a.coverage}。|"></p>
+        <div class="music-art tape" aria-hidden="true"></div>
+      </section>
+    </div>
+    <section id="annual" class="wide" th:if="${j.annual != null}" th:with="y=${j.annual},book=${j.yearPage},hasStats=${y.reportDays > 0 or y.recordedDays > 0 or y.limitedDays > 0},foot=${y.footprintPlaysRaw != null or y.footprintDurationRaw != null}">
+      <div class="heading"><h2>年度听歌报告</h2>
+        <nav class="pair" aria-label="切换年份">
+          <a th:if="${j.previousYear != null}" aria-label="上年" th:href="|/music?year=${j.previousYear}#annual|">‹</a>
+          <span th:text="|${y.year} 年|"></span>
+          <a th:if="${j.nextYear != null}" aria-label="下年" th:href="|/music?year=${j.nextYear}#annual|">›</a>
+        </nav>
+      </div>
+      <div class="year-sleeve">
+        <div>
+          <span th:text="${y.through == j.today ? '截至今日' : '全年回顾'}"></span>
+          <h3 th:if="${y.activeDays != null and y.activeDays > 0}">至少有 <b th:text="${y.activeDays}"></b> 天听了音乐</h3>
+          <h3 th:unless="${y.activeDays != null and y.activeDays > 0}" th:text="${hasStats ? '尚未确认活跃日' : (foot ? '年度足迹简报' : '这一年暂无可用数据')}"></h3>
+          <span th:text="|${y.from} 至 ${y.through} · ${book.days} 天|"></span>
+        </div>
+        <div class="year-disc" aria-hidden="true"><b th:text="${y.year}"></b></div>
+      </div>
+      <th:block th:if="${hasStats}">
+        <dl class="facts">
+          <div><dt>已记录次数</dt><dd th:text="${y.recordedPlays ?: '—'}"></dd></div>
+          <div><dt>不同歌曲</dt><dd th:text="${y.distinctSongs ?: '—'}"></dd></div>
+          <div><dt>已识别歌手</dt><dd th:text="${y.knownArtists ?: '—'}"></dd></div>
+          <div><dt>音乐时长原值</dt><dd th:text="${y.musicRaw ?: '—'}"></dd></div>
+        </dl>
+        <div class="year-coverage">
+          <div><span>可用分日报表</span><b th:text="|${y.reportDays} / ${book.days} 天|"></b>
+            <meter min="0" th:max="${book.days}" th:value="${y.reportDays}" aria-label="可用分日报表天数"></meter>
+          </div>
+          <div><span>有播放记录</span><b th:text="|${y.recordedDays} / ${book.days} 天|"></b>
+            <meter min="0" th:max="${book.days}" th:value="${y.recordedDays}" aria-label="有播放记录天数"></meter>
+          </div>
+        </div>
+        <p class="caption" th:text="|待结算 ${y.provisionalDays} 天，受限 ${y.limitedDays} 天。分日报表和播放记录可能覆盖同一天，活跃日只计一次。记录可能不完整，时长原值单位待确认。|"></p>
+      </th:block>
+      <div class="year-part" th:if="${book.months != null and hasStats}">
+        <h3>每月收听</h3>
+        <div class="year-key"><span>音乐时长原值</span><span>已记录次数</span></div>
+        <div class="year-bars months">
+          <div th:each="m : ${book.months}" th:with="tip=|${m.number} 月 · 时长原值 ${m.music ?: '缺失'} · 记录次数 ${m.plays ?: '缺失'}|" th:title="${tip}" role="img" th:attr="aria-label=${tip}">
+            <div class="bar-pair">
+              <i th:classappend="${m.music == null ? 'missing' : ''}" th:style="|--height:${m.musicHeight}%|"></i>
+              <i th:classappend="${m.plays == null ? 'missing' : ''}" th:style="|--height:${m.playHeight}%|"></i>
+            </div>
+            <span th:text="|${m.number}月|"></span>
+          </div>
+        </div>
+        <p class="caption">两组柱形分别按各自的最高值缩放。斜纹表示缺失，短横线表示零值。</p>
+        <details class="year-table">
+          <summary>查看逐月数据</summary>
+          <div class="year-scroll" role="region" aria-label="每月收听数据" tabindex="0">
+            <table>
+              <thead><tr><th>月份</th><th>活跃天数</th><th>时长原值</th><th>记录次数</th><th>报表天数</th><th>记录天数</th><th>待结算</th><th>受限</th></tr></thead>
+              <tbody>
+                <tr th:each="m : ${book.months}">
+                  <th scope="row" th:text="|${m.number} 月|"></th><td th:text="${m.active ?: '—'}"></td>
+                  <td th:text="${m.music ?: '—'}"></td><td th:text="${m.plays ?: '—'}"></td>
+                  <td th:text="|${m.reports} / ${m.days}|"></td><td th:text="${m.recorded}"></td>
+                  <td th:text="${m.pending}"></td><td th:text="${m.limited}"></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+      <div class="year-part" th:if="${book.hours != null and !#lists.isEmpty(book.hours)}">
+        <h3>收听时段</h3>
+        <div class="year-bars hours">
+          <div th:each="h : ${book.hours}" th:classappend="${h.peak ? 'peak' : ''}" th:with="tip=|${h.hour} 时 · ${h.plays} 次|" role="img" th:title="${tip}" th:attr="aria-label=${tip}">
+            <div class="bar-pair"><i th:style="|--height:${h.height}%|"></i></div>
+            <span th:text="${#numbers.formatInteger(h.hour,2)}"></span>
+          </div>
+        </div>
+        <p class="caption">记录最多的时段（北京时间）<strong th:each="h : ${book.hours}" th:if="${h.peak}" th:text="|${h.hour} 时（${h.plays} 次）|"></strong>。仅统计已获取的记录。</p>
+        <details class="year-table">
+          <summary>查看每小时记录次数</summary>
+          <dl class="year-hours">
+            <div th:each="h : ${book.hours}" th:classappend="${h.peak ? 'peak' : ''}">
+              <dt th:text="|${#numbers.formatInteger(h.hour,2)} 时|"></dt>
+              <dd th:text="|${h.plays} 次|"></dd>
+            </div>
+          </dl>
+        </details>
+      </div>
+      <div class="year-lists">
+        <th:block th:each="kind : ${ {'songs','artists'} }" th:with="songs=${kind == 'songs'},entries=${kind == 'songs' ? book.songs : book.artists}">
+          <div class="year-part" th:if="${entries != null and !#lists.isEmpty(entries)}">
+              <h3 th:text="${songs ? (book.songSample ? '年度歌曲样本' : '年度常听歌曲') : '年度常听歌手'}"></h3>
+              <ol>
+                <li class="row" th:each="entry : ${entries}">
+                  <span class="num" th:unless="${songs and book.songSample}" th:text="${#numbers.formatInteger(entry.rank,2)}"></span>
+                  <div class="copy"><span class="name" th:text="${entry.name}"></span><span class="meta" th:if="${entry.credits != null}" th:text="${entry.credits}"></span></div>
+                  <span class="count" th:text="|${entry.plays} 次|"></span>
+                </li>
+              </ol>
+              <p class="caption" th:text="${songs ? (book.songSample ? '样本次数相同，无法据此判断偏好。' : '按已记录次数排列，同次数并列。') : '仅统计已识别的歌手，合唱分别计入。'}"></p>
+          </div>
+        </th:block>
+      </div>
+      <div class="year-part" th:if="${foot}">
+        <h3>网易云年度足迹</h3>
+        <p th:text="|播放量原值 ${y.footprintPlaysRaw ?: '—'} · 时长原值 ${y.footprintDurationRaw ?: '—'}|"></p>
+        <p class="caption">网易云提供的年度汇总单独列出，未与本站统计相加。</p>
+      </div>
+    </section>
+  </th:block>
+  <div class="spread reverse" th:if="${music.songs != null or music.lists != null}">
+    <section id="tracks" class="collection" th:if="${music.songs != null}" th:with="songs=${music.songs},pager=${music.songPager}">
+      <div class="heading"><h2>听歌记录</h2>
+      <nav class="tabs" aria-label="歌曲分类">
+        <a th:each="t : ${music.charts}" th:href="${t.href}" th:attr="aria-current=${t.key == music.tab ? 'page' : null}">
+          <span th:text="${t.label}"></span><small th:text="${t.total}"></small>
+        </a>
+      </nav></div>
+      <p class="empty" th:if="${songs.total == 0}">这里暂时没有歌曲</p>
+      <ol th:if="${songs.total > 0}">
+        <li th:each="song : ${songs.tracks}" class="row">
+          <span th:if="${song.rank != null}" class="num" th:text="${#numbers.formatInteger(song.rank,2)}"></span>
+          <span class="cover" th:if="${song.cover != null}"><img th:src="${song.cover}" loading="lazy" referrerpolicy="no-referrer" alt=""></span>
+          <div class="copy">
+            <span class="name" th:if="${song.songId == null}" th:text="${song.title}"></span>
+            <a class="name" th:if="${song.songId != null}" th:href="|https://music.163.com/song?id=${song.songId}|" rel="noopener noreferrer" target="_blank"
+              th:text="${song.title != null ? song.title : '网易云歌曲 · ' + song.songId}"></a>
+            <span class="meta" th:if="${song.artists != null}" th:text="${song.artists}"></span>
+            <span class="meta" th:if="${song.songId != null and song.artists == null}">在网易云音乐查看 ↗</span>
+          </div>
+          <span th:if="${song.playCount != null}" class="count"><b th:text="${song.playCount}"></b> 次</span>
+        </li>
+      </ol>
+      <nav class="pager" aria-label="歌曲分页" th:if="${pager.pages > 1}">
+        <a th:if="${pager.previous != null}" th:href="${pager.previous}">上一页</a>
+        <span th:text="|${pager.index} / ${pager.pages}|"></span>
+        <a th:if="${pager.next != null}" th:href="${pager.next}">下一页</a>
+      </nav>
+      <p class="updated" th:text="|更新于 ${pager.updated} · 北京时间|"></p>
+      <div class="music-art tape" aria-hidden="true"></div>
+    </section>
+    <section id="playlists" class="collection" th:if="${music.lists != null}" th:with="lists=${music.lists},pager=${music.listPager}">
+      <div class="heading"><h2>歌单</h2>
+      <nav class="tabs" aria-label="歌单分类">
+        <a th:each="t : ${music.groups}" th:href="${t.href}" th:attr="aria-current=${t.key == music.group ? 'page' : null}">
+          <span th:text="${t.label}"></span><small th:text="${t.total}"></small>
+        </a>
+      </nav></div>
+      <p class="empty" th:if="${lists.total == 0}">这里暂时没有歌单</p>
+      <ul th:if="${lists.total > 0}">
+        <li th:each="item : ${lists.items}">
+          <a class="list" th:href="|https://music.163.com/playlist?id=${item.id}|" rel="noopener noreferrer" target="_blank">
+            <span class="cover" th:if="${item.cover != null}"><img th:src="${item.cover}" loading="lazy" referrerpolicy="no-referrer" alt=""></span>
+            <span class="copy"><span class="name" th:text="${item.title}"></span><span class="meta" th:if="${item.trackCount != null}" th:text="|${item.trackCount} 首|"></span></span>
+          </a>
+        </li>
+      </ul>
+      <nav class="pager" aria-label="歌单分页" th:if="${pager.pages > 1}">
+        <a th:if="${pager.previous != null}" th:href="${pager.previous}">上一页</a>
+        <span th:text="|${pager.index} / ${pager.pages}|"></span>
+        <a th:if="${pager.next != null}" th:href="${pager.next}">下一页</a>
+      </nav>
+      <p class="updated" th:text="|更新于 ${pager.updated} · 北京时间|"></p>
+      <div class="music-art tape" aria-hidden="true"></div>
+    </section>
+  </div>
+</main>
+<footer><a href="/" th:text="|← ${site.title}|">返回博客</a><span>网易云音乐 · 北京时间</span><a href="#title">回到顶部 ↑</a></footer>
+</body>
+</html>

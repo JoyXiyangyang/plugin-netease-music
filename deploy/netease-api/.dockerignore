@@ -1,0 +1,11 @@
+*
+!package.json
+!package-lock.json
+!server.cjs
+!bridge.cjs
+!music.cjs
+!auth/
+!auth/*.cjs
+!auth/*.html
+!auth/*.css
+!auth/*.js

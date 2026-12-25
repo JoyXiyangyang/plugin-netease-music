@@ -1,0 +1,15 @@
+apiVersion: plugin.halo.run/v1alpha1
+kind: Plugin
+metadata:
+  name: plugin-netease-music
+spec:
+  enabled: false
+  requires: ">=2.27.0"
+  displayName: 网易云音乐档案
+  description: 扫码绑定网易云音乐，定时同步档案，为独立音乐页面、REST API 和主题 Finder 分别设置公开内容。
+  author:
+    name: plugin-netease-music contributors
+  logo: logo.svg
+  license:
+    - name: GPL-3.0
+      url: https://www.gnu.org/licenses/gpl-3.0.html

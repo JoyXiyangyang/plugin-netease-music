@@ -1,0 +1,14 @@
+apiVersion: v1alpha1
+kind: Role
+metadata:
+  name: role-template-netease-music-manage
+  labels:
+    halo.run/role-template: "true"
+  annotations:
+    rbac.authorization.halo.run/module: "网易云音乐档案"
+    rbac.authorization.halo.run/display-name: "管理音乐账号"
+    rbac.authorization.halo.run/ui-permissions: '["plugin:netease-music:manage"]'
+rules:
+  - apiGroups: ["console.netease-music.local"]
+    resources: ["accounts"]
+    verbs: ["get", "create", "delete"]

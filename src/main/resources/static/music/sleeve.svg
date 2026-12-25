@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 456 320">
+  <title>归帆</title>
+  <style>
+    :root {
+      --sky:#ecebed; --sun:#e32844; --water:#afb1bc; --ridge:#535560; --coast:#1d1d23;
+      --light:#fefeff; --far:#92939d; --label:#ee2a4f; --edge:#61636b;
+    }
+    @media (prefers-color-scheme:dark) {
+      :root {
+        --sky:#82828c; --sun:#ff5264; --water:#3f404c; --ridge:#292a34; --coast:#171720;
+        --light:#c2c1c9; --far:#62636e; --label:#f34257; --edge:#878b98;
+      }
+    }
+  </style>
+  <defs>
+    <clipPath id="cover"><path d="M0 0h320v320H0z"/></clipPath>
+    <linearGradient id="shine" x1="0" y1="1" x2="1" y2=".3">
+      <stop offset="0" stop-color="#08090d"/>
+      <stop offset=".65" stop-color="#17171b"/>
+      <stop offset=".85" stop-color="#414145"/>
+      <stop offset="1" stop-color="#1b1c22"/>
+    </linearGradient>
+    <linearGradient id="fold">
+      <stop stop-color="#080910" stop-opacity=".6"/>
+      <stop offset=".25" stop-color="#fff" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="ink" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".61" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+    <path id="pine" d="M0 0l-3 13 2-2-5 12 4-3-6 12 5-3-7 12 7-3-8 11 7-3-10 13 10-5-10 12 10-4-11 14 11-7-12 17 12-8-14 18 16-8v12h4V88l15 6-12-13 11 4L3 71l12 5L4 63l10 5L4 55l10 6L3 46l9 5L3 37l7 4-7-12 5 4-6-14 4 4-5-12 2 2Z"/>
+    <path id="ripples" d="M-6 1h39m8 0h7m22 0h55m8 0h38m28 0h40m23 0h60M12 4h43m24 0h63m4 0h19m36 0h9m9 0h29m12 0h32M36 7h58m5 0h31m66 0h38m25 0h70M6 12h68m28 0h61m10 0h26m38 0h42m7 0h35M83 15h38m10 0h19m78 0h40m22 0h19" fill="none"/>
+    <g id="lake" stroke="var(--ridge)" opacity=".45">
+      <use xlink:href="#ripples"/>
+      <use xlink:href="#ripples" transform="translate(323 17) scale(-1 .8)"/>
+      <use xlink:href="#ripples" transform="translate(-22 8)" stroke-width=".6" stroke="var(--light)"/>
+      <use xlink:href="#ripples" transform="translate(356 24) scale(-1 .66)" stroke-width="1.3" stroke="var(--light)"/>
+    </g>
+  </defs>
+  <g transform="translate(298 160)">
+    <circle r="156" fill="url(#shine)" stroke="var(--edge)" stroke-width="1.3"/>
+    <g fill="none" stroke="#73737c" stroke-width=".52" opacity=".61">
+      <circle r="56.0"/>
+      <circle r="58.1"/>
+      <circle r="60.2"/>
+      <circle r="62.3"/>
+      <circle r="64.4"/>
+      <circle r="66.5"/>
+      <circle r="68.6"/>
+      <circle r="70.7"/>
+      <circle r="72.8" stroke-width="1.5"/>
+      <circle r="74.9"/>
+      <circle r="77.0"/>
+      <circle r="79.1"/>
+      <circle r="81.2"/>
+      <circle r="83.3"/>
+      <circle r="85.4"/>
+      <circle r="87.5"/>
+      <circle r="89.6"/>
+      <circle r="91.7" stroke-width="1.5"/>
+      <circle r="93.8"/>
+      <circle r="95.9"/>
+      <circle r="98.0"/>
+      <circle r="100.1"/>
+      <circle r="102.2"/>
+      <circle r="104.3"/>
+      <circle r="106.4"/>
+      <circle r="108.5"/>
+      <circle r="110.6" stroke-width="1.5"/>
+      <circle r="112.7"/>
+      <circle r="114.8"/>
+      <circle r="116.9"/>
+      <circle r="119.0"/>
+      <circle r="121.1"/>
+      <circle r="123.2"/>
+      <circle r="125.3"/>
+      <circle r="127.4"/>
+      <circle r="129.5" stroke-width="1.5"/>
+      <circle r="131.6"/>
+      <circle r="133.7"/>
+      <circle r="135.8"/>
+      <circle r="137.9"/>
+      <circle r="140.0"/>
+      <circle r="142.1"/>
+      <circle r="144.2"/>
+      <circle r="146.3"/>
+      <circle r="148.4" stroke-width="1.5"/>
+    </g>
+    <circle r="53" fill="var(--label)"/>
+    <g stroke="#1d1e22" fill="none" stroke-width=".7">
+      <circle r="48"/><circle r="29"/><path d="M34 0h10"/>
+    </g>
+  </g>
+  <g clip-path="url(#cover)">
+    <path fill="var(--sky)" d="M0 0h320v320H0z"/>
+    <g stroke="var(--light)" opacity=".26">
+      <use xlink:href="#ripples" transform="translate(12 12) scale(.8 1.2)"/>
+      <use xlink:href="#ripples" transform="translate(30 52)"/>
+      <use xlink:href="#ripples" transform="translate(10 88)"/>
+    </g>
+    <circle cx="197" cy="110" r="56" fill="var(--sun)"/>
+    <path fill="none" stroke="var(--sky)" opacity=".68" d="M93 111h116m11 0h82M151 114h51m3 0h24M108 117h69m28 0h54M115 120h89m35 0h50M102 126h61m4 0h72M122 130h102m7 0h57M140 135h42m15 0h79M160 141h87"/>
+    <path fill="var(--far)" d="M0 110l33 18 21-6 25 15 15-1 35 10 32-2 31 10 26-11 17 1 40-17 8 6 37-29v73H0Z"/>
+    <path fill="var(--ridge)" d="M0 124l38 1 19 8 25 9 32 8 19-1 22 9 56 3 48-10 8-5 30-9 24-18v70H0Z"/>
+    <path fill="var(--water)" d="M0 160h320v160H0z"/>
+    <use xlink:href="#lake" y="161"/>
+    <use xlink:href="#lake" transform="translate(321 197) scale(-1 1.12)"/>
+    <use xlink:href="#lake" transform="translate(0 237) scale(1.12 1.42)"/>
+    <use xlink:href="#lake" transform="translate(324 289) scale(-.98 1.32)"/>
+    <g stroke="var(--light)" stroke-width="1.2" fill="none">
+      <path d="M174 162h44m-36 3h17m3 0h9M179 168h25m-17 2h8m5 0h20M186 173h15m-20 3h20m3 0h5M177 179h23m-13 3h20m-20 3h31M180 188h22m-14 2h24M179 193h10m4 0h9M183 196h36m-23 3h9M173 202h38m-24 2h16m-21 4h19m6 0h9"/>
+      <path d="M179 212h23m-16 4h31m-21 4h11M170 224h26m4 0h15M186 228h31m-48 4h14m8 0h13m-19 5h20m-9 4h20M180 246h17m1 5h12m-34 5h22m9 4h12M171 266h23m-5 6h12m4 1h10m-39 5h14m7 4h9m-31 6h17m-6 5h24m-6 8h9"/>
+      <path stroke="var(--sun)" d="M185 164h16m-11 10h11m-14 13h8m1 13h9m-19 16h9m-2 22h8m-4 22h7m-14 13h7"/>
+    </g>
+    <g fill="var(--coast)">
+      <path d="M216 183l22-7 9-7 14-1 20-13 11 3 17-12 13-3v37Z"/>
+      <path d="M88 66q7-1 12 5q2-7 9-9M121 53q4-1 8 3q2-5 7-5M106 84q3-1 7 3q1-4 5-5" fill="none" stroke="var(--coast)" stroke-width="1.5"/>
+      <path d="M143 215h20l-4 4-13-1zM154 188v25h-12zM156 197l6 16h-6z" fill="var(--light)"/>
+      <path d="M-2 148L53 176 99 226 106 242 123 250 126 266 181 286 213 303 282 322H-2z"/>
+      <use xlink:href="#pine" transform="translate(6 84) scale(1.21)"/>
+      <use xlink:href="#pine" transform="translate(20 60) scale(1.66)"/>
+      <use xlink:href="#pine" transform="translate(40 116) scale(1.12)"/>
+      <use xlink:href="#pine" transform="translate(56 144) scale(0.88)"/>
+      <use xlink:href="#pine" transform="translate(72 191) scale(0.6)"/>
+      <use xlink:href="#pine" transform="translate(90 199) scale(0.65)"/>
+      <use xlink:href="#pine" transform="translate(108 232) scale(0.37)"/>
+      <use xlink:href="#pine" transform="translate(125 244) scale(0.39)"/>
+      <use xlink:href="#pine" transform="translate(141 263) scale(0.25)"/>
+      <use xlink:href="#pine" transform="translate(33 145) scale(0.49)"/>
+      <use xlink:href="#pine" transform="translate(83 206) scale(0.36)"/>
+      <use xlink:href="#pine" transform="translate(98 210) scale(0.44)"/>
+      <use xlink:href="#pine" transform="translate(118 232) scale(0.3)"/>
+      <use xlink:href="#pine" transform="translate(153 265) scale(0.14)"/>
+    </g>
+    <path d="M0 0h320v320H0z" filter="url(#ink)" opacity=".16"/>
+    <path d="M0 0h7v320H0z" fill="url(#fold)"/>
+  </g>
+</svg>

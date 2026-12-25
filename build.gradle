@@ -1,0 +1,134 @@
+plugins {
+    id 'java'
+    id "com.diffplug.spotless" version "8.10.2"
+    id "run.halo.plugin.devtools" version "0.9.0"
+}
+
+group = 'local.halo.neteasemusic'
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation platform('run.halo.tools.platform:plugin:2.27.0')
+    compileOnly 'run.halo.app:api'
+
+    testImplementation 'run.halo.app:api'
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.yaml:snakeyaml'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+test {
+    useJUnitPlatform()
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = "UTF-8"
+    options.release = 21
+}
+
+tasks.named('generatePluginComponentsIdx') {
+    notCompatibleWithConfigurationCache('This task invokes "Task.project" at execution time, which is not supported with configuration cache.')
+}
+
+halo {
+    version = '2.28.0'
+}
+
+spotless {
+    java {
+        palantirJavaFormat("2.90.0").formatJavadoc(true)
+    }
+}
+
+// Vite hashes each build. Remove obsolete bundles from the generated UI directory.
+tasks.register('processUiResources', Sync) {
+    from project(':ui').layout.buildDirectory.dir('dist')
+    into layout.buildDirectory.dir('resources/main/ui')
+    dependsOn project(':ui').tasks.named('assemble')
+    shouldRunAfter tasks.named('processResources')
+}
+
+tasks.named('classes') {
+    dependsOn tasks.named('processUiResources')
+}
+
+tasks.register('bridgeTest', Exec) {
+    group = 'verification'
+    description = 'Run the offline Node.js bridge tests'
+    workingDir 'deploy/netease-api'
+    commandLine 'node', '--test'
+}
+
+tasks.named('check') {
+    dependsOn ':ui:check', 'bridgeTest'
+}
+
+// Gradle excludes .gitignore and .gitattributes from file trees. Stage them under
+// neutral names so the unpacked project also ignores newly generated secrets.
+def releaseRules = tasks.register('releaseRules') {
+    def rules = ['gitignore', 'gitattributes']
+    def root = layout.projectDirectory
+    def staged = layout.buildDirectory.dir('release-rules')
+    inputs.files(rules.collect { root.file(".$it") })
+    outputs.dir(staged)
+    doLast {
+        rules.each { name ->
+            staged.get().file(name).asFile.bytes = root.file(".$name").asFile.bytes
+        }
+    }
+}
+
+// Only include distribution inputs. Keep runtime credentials and local test sites outside the ZIP.
+def releaseZip = tasks.register('releaseZip', Zip) {
+    group = 'distribution'
+    description = 'Package the verified Halo JAR, source, bridge and installation guides'
+    dependsOn tasks.named('build')
+    destinationDirectory = layout.buildDirectory.dir('distributions')
+    from(tasks.named('jar'))
+    from('README.md', 'LICENSE', 'build.gradle', 'settings.gradle', 'gradle.properties', 'gradlew', 'gradlew.bat', '.editorconfig')
+    from(releaseRules) {
+        include 'gitignore', 'gitattributes'
+        rename { name -> ".$name" }
+    }
+    from('.') {
+        include 'gradle/wrapper/gradle-wrapper.*', 'docs/*.md', 'docs/images/*.png'
+        include 'src/**/*.java', 'src/main/resources/plugin.yaml', 'src/main/resources/logo.svg', 'src/main/resources/extensions/*.yaml', 'src/main/resources/templates/*.html'
+        include 'src/main/resources/static/music/*.css', 'src/main/resources/static/music/*.svg'
+        include 'deploy/hydro-minim/templates/music.html', 'deploy/hydro-minim/templates/assets/music-hydro.css'
+        include 'ui/build.gradle', 'ui/src/**/*.ts', 'ui/src/**/*.vue', 'ui/*.ts', 'ui/tsconfig*.json', 'ui/.oxlintrc.json', 'ui/.prettierrc.json', 'ui/package.json', 'ui/pnpm-lock.yaml'
+        include 'deploy/netease-api/*.yaml', 'deploy/netease-api/*.cjs', 'deploy/netease-api/*.mjs', 'deploy/netease-api/*.ps1'
+        include 'deploy/netease-api/package*.json', 'deploy/netease-api/.dockerignore', 'deploy/netease-api/Dockerfile', 'deploy/netease-api/README.md'
+        include 'deploy/netease-api/auth/*.cjs', 'deploy/netease-api/auth/*.html', 'deploy/netease-api/auth/*.css', 'deploy/netease-api/auth/*.js', 'deploy/netease-api/test/*.test.cjs'
+    }
+    duplicatesStrategy = DuplicatesStrategy.FAIL
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+
+tasks.register('releaseBundle') {
+    group = 'distribution'
+    description = 'Build the release archives and SHA-256 checksums'
+    def jarFile = tasks.named('jar', Jar).flatMap { it.archiveFile }
+    def zipFile = releaseZip.flatMap { it.archiveFile }
+    def checksums = layout.buildDirectory.file('distributions/SHA256SUMS')
+    inputs.files(jarFile, zipFile)
+    outputs.file(checksums)
+    doLast {
+        checksums.get().asFile.withWriter('UTF-8') { writer ->
+            [jarFile, zipFile].each { provider ->
+                def artifact = provider.get().asFile
+                def digest = java.security.MessageDigest.getInstance('SHA-256').digest(artifact.bytes)
+                writer.write("${digest.encodeHex()}  ${artifact.name}\n")
+            }
+        }
+    }
+}

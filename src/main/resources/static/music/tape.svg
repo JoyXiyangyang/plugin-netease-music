@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 278">
+  <title>翻面</title>
+  <defs>
+    <g id="reel" stroke="black" fill="none">
+      <circle r="16" stroke-width="5" stroke-dasharray="4 13" pathLength="102"/>
+      <circle r="19" stroke-width="2"/>
+      <circle r="24" stroke-width="7" opacity=".18"/>
+    </g>
+    <path id="spark" d="M0-10Q1-1 8 0 1 1 0 10-1 1-8 0-1-1 0-10Z"/>
+  </defs>
+  <g stroke="black" fill="none" stroke-width="2.4" stroke-linecap="round">
+    <path d="M19 149c30-66 88-45 68-4s-76 2-28-15c78-27 132 131 268 76 47-19 57 12 39 20-29 13-50-48 20-84" opacity=".6"/>
+    <path d="M48 182c60 61 112 41 195 47s102 42 148-21" stroke-dasharray="1 7" opacity=".45"/>
+  </g>
+  <g transform="translate(92 62) rotate(-10 117 76)">
+    <rect width="236" height="151" rx="10" opacity=".09"/>
+    <g fill="none" stroke="black" stroke-linejoin="round">
+      <rect width="236" height="151" rx="10" stroke-width="3"/>
+      <rect x="13" y="13" width="210" height="100" rx="6" stroke-width="1.7"/>
+      <rect x="34" y="41" width="168" height="61" rx="30.5" stroke-width="2"/>
+      <path d="m35 151 12-30h142l12 30M54 25h147m-147 7h110M97 60h42v23H97Z" stroke-width="2"/>
+      <path d="M17 61h17m-17 6h15m-15 6h15m-15 6h15m170-18h17m-15 6h15m-15 6h15m-15 6h15M68 137h5m90 0h5" stroke-width="3"/>
+      <path d="M86 139h64" stroke-dasharray="3 2" stroke-width="8" opacity=".55"/>
+    </g>
+    <use href="#reel" x="65" y="71"/>
+    <use href="#reel" x="171" y="71"/>
+    <path d="M98 61h8q-3 10 0 21h-8Zm40 0v21h-21q4-11 0-21Z" opacity=".65"/>
+    <path d="M20 21h26v14H20Z M7 116h20v22H7Zm202 0h20v22h-20Z" opacity=".4"/>
+  </g>
+  <use href="#spark" x="87" y="68"/><use href="#spark" x="66" y="85" opacity=".55"/>
+  <use href="#spark" x="353" y="78"/><use href="#spark" x="336" y="54" opacity=".55"/>
+</svg>

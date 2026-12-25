@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>网易云音乐扫码授权 · Halo 音乐档案</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/page.css">
+  <script src="/page.js" defer></script>
+</head>
+<body>
+  <main>
+    <header><span class="disc"></span>Halo 音乐档案 <small>本机测试</small></header>
+    <section>
+      <h1>网易云音乐扫码授权</h1>
+      <p id="message" role="status">正在连接本地服务…</p>
+      <img id="qr" alt="请使用网易云音乐 App 扫码登录" width="244" height="244" hidden>
+      <progress hidden></progress>
+      <ol></ol>
+      <button hidden id="start">重新生成二维码</button>
+      <button hidden id="clear">取消本次测试</button>
+    </section>
+    <footer>这是通过第三方接口发起的网易云账号登录。请核对手机登录提示，仅在确认是本次请求后授权。<br>测试程序只读访问资料、歌单、偏好、听歌排行和播放统计。结果仅展示字段和条数。测试结束后释放登录凭据，清除页面不会退出手机账号。</footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,25 @@
+apiVersion: plugin.halo.run/v1alpha1
+kind: ReverseProxy
+metadata:
+  name: plugin-netease-music-assets
+rules:
+  - path: /music/archive.css
+    file:
+      directory: static/music
+      filename: archive.css
+  - path: /music/sleeve.svg
+    file:
+      directory: static/music
+      filename: sleeve.svg
+  - path: /music/journal.css
+    file:
+      directory: static/music
+      filename: journal.css
+  - path: /music/shore.svg
+    file:
+      directory: static/music
+      filename: shore.svg
+  - path: /music/tape.svg
+    file:
+      directory: static/music
+      filename: tape.svg
