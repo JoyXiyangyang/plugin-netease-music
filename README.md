@@ -1,12 +1,12 @@
 <div align="center">
-  <img src="./docs/images/logo.png" width="76" height="76" alt="网易云音乐档案标志">
+  <img src="https://github.com/user-attachments/assets/b1840d40-8046-4a73-a48b-65f0832b6977" width="76" height="76" alt="网易云音乐档案标志">
   <h1>网易云音乐档案</h1>
   <p>在 Halo 博客里，分享最近听过的歌，回看一整年的听歌日历。</p>
   <p>
-    <a href="./gradle.properties"><img alt="插件版本 1.2.0" src="https://img.shields.io/badge/version-1.2.0-b7193b?style=flat-square"></a>
-    <a href="./src/main/resources/plugin.yaml"><img alt="Halo 2.27.0 及以上" src="https://img.shields.io/badge/Halo-%E2%89%A5%202.27.0-1479e8?style=flat-square"></a>
-    <a href="./build.gradle"><img alt="Java 21" src="https://img.shields.io/badge/Java-21-333333?style=flat-square"></a>
-    <a href="./LICENSE"><img alt="GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-555555?style=flat-square"></a>
+    <a href="./gradle.properties"><img alt="插件版本 1.2.0" src="https://github.com/user-attachments/assets/1df01b56-632e-4050-b776-2a5d3fc8fbf9"></a>
+    <a href="./src/main/resources/plugin.yaml"><img alt="Halo 2.27.0 及以上" src="https://github.com/user-attachments/assets/4e850969-ab6f-4a48-9189-e7bb29d2bf09"></a>
+    <a href="./build.gradle"><img alt="Java 21" src="https://github.com/user-attachments/assets/193b7309-05cf-4528-a1d3-4bdd767d5ea5"></a>
+    <a href="./LICENSE"><img alt="GPL-3.0" src="https://github.com/user-attachments/assets/1e4324a2-22c3-4048-87d7-aab7b01743dd"></a>
   </p>
   <p>
     <strong><a href="https://isaca.cc/music">在线演示</a></strong> ·
@@ -23,22 +23,22 @@
 
 **[打开演示站](https://isaca.cc/music)** 查看实际效果。页面布局和可见栏目由站点主题与公开设置决定。下面的截图均来自使用模拟数据的测试站。
 
-![内置音乐档案页，展示唱片插画、最近播放、听歌日历和历史趋势](./docs/images/music.png)
+![内置音乐档案页，展示唱片插画、最近播放、听歌日历和历史趋势](https://github.com/user-attachments/assets/996410a3-535b-4110-8a63-e4f37824a3b8)
 
 <details>
 <summary>查看手机深色模式、年度听歌报告和 Halo 管理界面</summary>
 
 #### 手机深色模式
 
-<img src="./docs/images/music-mobile.png" width="310" alt="手机上的深色音乐档案页，显示最近播放列表">
+<img src="https://github.com/user-attachments/assets/327fdbaa-feea-4e5f-b213-30db4d03cfde" width="310" alt="手机上的深色音乐档案页，显示最近播放列表">
 
 #### 年度听歌报告
 
-![访客可见的年报示例，包含活跃天数、数据覆盖范围与每月收听](./docs/images/annual.png)
+![访客可见的年报示例，包含活跃天数、数据覆盖范围与每月收听](https://github.com/user-attachments/assets/fd6fcb51-b33d-4db5-991d-07e8d05f713d)
 
 #### Halo 控制台
 
-![示例账号在 Halo 控制台中的同步周期、快照和年度听歌报告](./docs/images/console.png)
+![示例账号在 Halo 控制台中的同步周期、快照和年度听歌报告](https://github.com/user-attachments/assets/ebea4445-a836-4d9f-a7cf-43f8a8c313ec)
 
 </details>
 
