@@ -71,7 +71,7 @@ public class PublicEndpoint implements CustomEndpoint {
                         .build())
                 .onErrorResume(
                         AccountService.Failure.class,
-                        e -> ServerResponse.badRequest()
+                        e -> ServerResponse.status("storage".equals(e.getMessage()) ? 503 : 400)
                                 .cacheControl(CacheControl.noStore())
                                 .build());
     }

@@ -104,6 +104,7 @@ def releaseZip = tasks.register('releaseZip', Zip) {
         include 'src/**/*.java', 'src/main/resources/plugin.yaml', 'src/main/resources/logo.svg', 'src/main/resources/extensions/*.yaml', 'src/main/resources/templates/*.html'
         include 'src/main/resources/static/music/*.css', 'src/main/resources/static/music/*.svg'
         include 'deploy/hydro-minim/templates/music.html', 'deploy/hydro-minim/templates/assets/music-hydro.css'
+        include 'deploy/installer/*.py'
         include 'ui/build.gradle', 'ui/src/**/*.ts', 'ui/src/**/*.vue', 'ui/*.ts', 'ui/tsconfig*.json', 'ui/.oxlintrc.json', 'ui/.prettierrc.json', 'ui/package.json', 'ui/pnpm-lock.yaml'
         include 'deploy/netease-api/*.yaml', 'deploy/netease-api/*.cjs', 'deploy/netease-api/*.mjs', 'deploy/netease-api/*.ps1'
         include 'deploy/netease-api/package*.json', 'deploy/netease-api/.dockerignore', 'deploy/netease-api/Dockerfile', 'deploy/netease-api/README.md'

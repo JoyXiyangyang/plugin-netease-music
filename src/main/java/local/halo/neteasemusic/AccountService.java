@@ -194,6 +194,7 @@ public class AccountService implements DisposableBean {
                                                     ? null
                                                     : snapshot.credential().archive(),
                                             UUID.randomUUID().toString()))
+                            .doOnSuccess(ignored -> history.invalidate())
                             .map(AccountService::view);
                 });
             });
@@ -215,6 +216,7 @@ public class AccountService implements DisposableBean {
                         || "different".equals(reply.phase())
                         || (verified(reply) && !current.uid().equals(reply.uid()))) {
                     return store.save(snapshot, current.invalidate(System.currentTimeMillis()))
+                            .doOnSuccess(ignored -> history.invalidate())
                             .map(AccountService::view);
                 }
                 if (!verified(reply)) return Mono.error(new Failure("unavailable"));
@@ -243,11 +245,15 @@ public class AccountService implements DisposableBean {
         return mutate(() -> read(revision).flatMap(snapshot -> {
             if (purge && snapshot.credential() == null) return Mono.error(new Failure("configuration"));
             clearAttempt();
-            if (!purge) return store.remove(snapshot).thenReturn(view(AccountStore.Snapshot.EMPTY));
+            if (!purge)
+                return store.remove(snapshot)
+                        .doOnSuccess(ignored -> history.invalidate())
+                        .thenReturn(view(AccountStore.Snapshot.EMPTY));
             // Revoke credentials first. A failed purge must not leave a live scheduler
             // repopulating the archive, and the sealed account remains available for retry.
             var account = snapshot.credential();
             return store.save(snapshot, account.invalidate(System.currentTimeMillis()))
+                    .doOnSuccess(ignored -> history.invalidate())
                     .flatMap(revoked -> history.remove(account.uid()).then(Mono.defer(() -> store.remove(revoked))))
                     .thenReturn(view(AccountStore.Snapshot.EMPTY));
         }));

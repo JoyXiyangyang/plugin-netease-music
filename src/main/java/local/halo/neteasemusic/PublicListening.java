@@ -2,7 +2,6 @@ package local.halo.neteasemusic;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
-import java.util.Comparator;
 import java.util.Set;
 import local.halo.neteasemusic.MusicFinder.*;
 
@@ -60,18 +59,9 @@ final class PublicListening {
         if (!PublicMusic.validPage(page, size)) throw invalid();
         boolean expired = date != null && history.expiredDays.containsKey(date.toString());
         boolean showTime = allowed("playTime");
-        var rows = history.entries.values().stream()
-                .map(ListeningHistory.Entry::track)
-                .filter(t -> !expired
-                        && !ListeningHistory.date(t.time()).isAfter(today)
-                        && (date == null || ListeningHistory.date(t.time()).equals(date)))
-                .sorted(Comparator.comparingLong(ListeningHistory.Track::time)
-                        .reversed()
-                        .thenComparing(ListeningHistory.Track::id))
-                .toList();
-        var tracks = rows.stream()
-                .skip((long) (page - 1) * size)
-                .limit(size)
+        var rows = expired ? java.util.List.<ListeningHistory.Track>of() : stats.tracks(date);
+        int start = Math.min((page - 1) * size, rows.size());
+        var tracks = rows.subList(start, Math.min(start + size, rows.size())).stream()
                 .map(t -> new Play(
                         t.title(),
                         t.artists().stream()

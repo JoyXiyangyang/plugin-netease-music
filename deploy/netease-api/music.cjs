@@ -93,6 +93,8 @@ function recent(body, now) {
   requireValue(Array.isArray(rows))
   requireValue(rows.length <= 1000, 'limit')
   const plays = []
+  let deferred = 0
+  const today = date(now)
   for (const row of rows) {
     const song = row?.data
     const artists = song?.ar ?? song?.artists ?? []
@@ -101,6 +103,11 @@ function recent(body, now) {
       requireValue(id(song?.id) === track && Array.isArray(artists) && artists.length <= 50)
       const time = row.playTime
       requireValue(Number.isSafeInteger(time) && time >= Date.UTC(2010, 0, 1) && time <= now + 60000)
+      // A small clock skew is acceptable only within the same Beijing day.
+      if (date(time) > today) {
+        deferred++
+        continue
+      }
       plays.push({
         id: track, time, title: name(song.name),
         artists: artists.map(a => ({
@@ -112,7 +119,7 @@ function recent(body, now) {
       // An unavailable song must not invalidate the rest of the window.
     }
   }
-  requireValue(!rows.length || plays.length)
+  requireValue(!rows.length || plays.length || deferred)
   return { plays, skipped: rows.length - plays.length }
 }
 

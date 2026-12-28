@@ -47,23 +47,32 @@ public class PublicMusic {
             Set<String> fields,
             java.util.function.Function<PublicListening, T> select) {
         var account = snapshot.credential();
-        return history.statistics(account.uid(), stats -> select.apply(stats.publication(fields)))
-                .flatMap(result -> active().filter(s -> snapshot.revision().equals(s.revision())
+        var epoch = history.epoch();
+        return history.statistics(account.uid(), account.binding(), stats -> select.apply(stats.publication(fields)))
+                .materialize()
+                .flatMap(result -> active().filter(s -> (!result.isOnNext() || epoch.equals(history.epoch()))
+                                && snapshot.revision().equals(s.revision())
                                 && account.binding().equals(s.credential().binding())
-                                && account.uid().equals(s.credential().uid()))
-                        .map(s -> result));
+                                && account.uid().equals(s.credential().uid())
+                                && account.archive()
+                                        .visibility()
+                                        .equals(s.credential().archive().visibility()))
+                        .map(s -> result))
+                .dematerialize();
     }
 
     <T> Mono<T> listening(Output output, String key, java.util.function.Function<PublicListening, T> select) {
-        return active().flatMap(s -> {
+        return active().onErrorResume(e -> Mono.empty())
+                .flatMap(s -> {
                     var allowed = fields(s.credential().archive().visibility(), output);
                     if (!allowed.contains(key)) return Mono.empty();
                     return guarded(s, allowed, select);
                 })
-                .onErrorResume(e ->
-                        output == Output.API && e instanceof AccountService.Failure && "settings".equals(e.getMessage())
-                                ? Mono.error(e)
-                                : Mono.empty());
+                .onErrorResume(e -> output == Output.API
+                                && e instanceof AccountService.Failure
+                                && ("settings".equals(e.getMessage()) || "storage".equals(e.getMessage()))
+                        ? Mono.error(e)
+                        : Mono.empty());
     }
 
     <T> Mono<T> page(java.util.function.BiFunction<View, PublicListening, T> render) {

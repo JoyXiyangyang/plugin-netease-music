@@ -21,12 +21,24 @@ final class ListeningStatistics {
     private static final int PAGE_SIZE = 10;
     private final ListeningHistory history;
     private final LocalDate today;
+    private final ListeningIndex index;
 
     ListeningStatistics(ListeningHistory history, LocalDate today) {
+        this(history, today, ListeningIndex.prepare(history, today));
+    }
+
+    ListeningStatistics(ListeningHistory history, LocalDate today, ListeningIndex index) {
         this.history = history;
         this.today = today;
-        // This copy is private to the read operation, even while the maintenance job is idle.
-        history.prune(today);
+        this.index = index;
+    }
+
+    List<ListeningHistory.Track> tracks(LocalDate date) {
+        return index.tracks(date);
+    }
+
+    ListeningHistory.Page page(int number) {
+        return history.page(number, today, index);
     }
 
     PublicListening publication(Set<String> fields) {
@@ -206,6 +218,7 @@ final class ListeningStatistics {
     private TreeSet<String> observedDates() {
         var labels = new TreeSet<>(history.summaries.keySet());
         labels.addAll(history.expiredDays.keySet());
+        labels.tailSet(today.toString(), false).clear();
         return labels;
     }
 
@@ -245,6 +258,7 @@ final class ListeningStatistics {
             addCredits(found, needed, history.annualSongs.get(year));
         }
         for (var date : new TreeSet<>(history.summaries.keySet())) {
+            if (date.compareTo(today.toString()) > 0) break;
             addCredits(found, needed, history.summaries.get(date).songs());
         }
         return found;

@@ -5,7 +5,6 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -240,6 +239,11 @@ final class ListeningHistory {
             var first = cutoff(today);
             for (var track : window.plays) {
                 var date = date(track.time);
+                if (date.isAfter(today)) {
+                    skipped++;
+                    received--;
+                    continue;
+                }
                 var label = date.toString();
                 if (date.isBefore(first) || expiredDays.containsKey(label)) {
                     outside++;
@@ -309,7 +313,7 @@ final class ListeningHistory {
                         d.date,
                         new Metric(d, live ? "listen_data_realtime_report" : "listen_data_report", now, binding));
             }
-            if (valid.size() < end.getDayOfMonth()) error = "partial";
+            if (error == null && valid.size() < end.getDayOfMonth()) error = "partial";
         }
         reports.put(key, new Attempt(end.toString(), error, now));
     }
@@ -343,14 +347,13 @@ final class ListeningHistory {
     }
 
     Page page(int requested, LocalDate today) {
-        prune(today);
-        int page = Math.min(requested, Math.max(1, (entries.size() + SIZE - 1) / SIZE));
-        var rows = entries.values().stream()
-                .map(Entry::track)
-                .sorted(Comparator.comparingLong(Track::time).reversed().thenComparing(Track::id))
-                .skip((long) (page - 1) * SIZE)
-                .limit(SIZE)
-                .toList();
+        return page(requested, today, ListeningIndex.prepare(this, today));
+    }
+
+    Page page(int requested, LocalDate today, ListeningIndex index) {
+        int total = index.recent().size();
+        int page = Math.min(requested, Math.max(1, (total + SIZE - 1) / SIZE));
+        var rows = List.copyOf(index.recent().subList((page - 1) * SIZE, Math.min(page * SIZE, total)));
         int expired = expiredDays.size();
         return new Page(
                 retention,
@@ -358,7 +361,7 @@ final class ListeningHistory {
                 today.toString(),
                 page,
                 SIZE,
-                entries.size(),
+                total,
                 rows,
                 lastAttempt,
                 lastSuccess,
@@ -368,7 +371,7 @@ final class ListeningHistory {
                 added,
                 outside,
                 expired,
-                summaries.size() + expired,
+                index.days().size() + expired,
                 outages.reversed().stream().limit(20).toList(),
                 coverage());
     }

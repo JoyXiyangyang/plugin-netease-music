@@ -62,7 +62,9 @@ public class SyncService {
                 scopes = Visibility.legacy(Boolean.parseBoolean(visibility));
             }
             var archive = account.archive().settings(Integer.parseInt(minutes), scopes);
-            return store.save(snapshot, account.withArchive(archive)).map(saved -> state(saved, false));
+            return store.save(snapshot, account.withArchive(archive))
+                    .doOnSuccess(ignored -> history.invalidate())
+                    .map(saved -> state(saved, false));
         }));
     }
 
@@ -70,7 +72,9 @@ public class SyncService {
         return accounts.mutate(() -> bound(revision).flatMap(snapshot -> {
             var account = snapshot.credential();
             var archive = account.archive().settings(account.archive().minutes(), scopes);
-            return store.save(snapshot, account.withArchive(archive)).map(saved -> state(saved, false));
+            return store.save(snapshot, account.withArchive(archive))
+                    .doOnSuccess(ignored -> history.invalidate())
+                    .map(saved -> state(saved, false));
         }));
     }
 
@@ -112,6 +116,7 @@ public class SyncService {
         return bound(revision)
                 .flatMap(s -> history.statistics(
                         s.credential().uid(),
+                        s.credential().binding(),
                         stats -> query.apply(stats, s.credential().archive())))
                 .flatMap(result -> bound(revision).thenReturn(result));
     }
@@ -130,6 +135,7 @@ public class SyncService {
                         || "different".equals(reply.phase())
                         || ("verified".equals(reply.phase()) && !account.uid().equals(reply.uid()))) {
                     return store.save(s, account.invalidate(now))
+                            .doOnSuccess(ignored -> history.invalidate())
                             .then(Mono.error(new AccountService.Failure("changed")));
                 }
                 if (!"verified".equals(reply.phase())) return Mono.error(new AccountService.Failure("unavailable"));
@@ -162,7 +168,8 @@ public class SyncService {
     Mono<ListeningHistory.Page> history(String revision, String page) {
         if (page == null || !page.matches("[1-9][0-9]{0,7}")) return Mono.error(new AccountService.Failure("settings"));
         return bound(revision)
-                .flatMap(s -> history.page(s.credential().uid(), Integer.parseInt(page)))
+                .flatMap(s -> history.statistics(
+                        s.credential().uid(), s.credential().binding(), stats -> stats.page(Integer.parseInt(page))))
                 .flatMap(result -> bound(revision).thenReturn(result));
     }
 
@@ -206,6 +213,7 @@ public class SyncService {
                 long now = System.currentTimeMillis();
                 if (invalid(batch, account)) {
                     return store.save(s, account.invalidate(now))
+                            .doOnSuccess(ignored -> history.invalidate())
                             .then(Mono.error(new AccountService.Failure("changed")));
                 }
                 return history.update(
@@ -224,7 +232,8 @@ public class SyncService {
                 .flatMap(batch -> {
                     long now = System.currentTimeMillis();
                     if (invalid(batch, account)) {
-                        return store.save(snapshot, account.invalidate(now));
+                        return store.save(snapshot, account.invalidate(now))
+                                .doOnSuccess(ignored -> history.invalidate());
                     }
                     var archive = account.archive().merge(batch, now, source);
                     return store.save(snapshot, account.withArchive(archive))

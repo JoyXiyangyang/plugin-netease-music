@@ -5,7 +5,6 @@ import java.time.YearMonth;
 import java.time.format.DateTimeParseException;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -98,24 +97,10 @@ final class ListeningInsights {
         if (version != null && !Long.toString(history.version).equals(version))
             throw new AccountService.Failure("changed");
         boolean expired = history.expiredDays.containsKey(date);
-        long start = target.atStartOfDay().toInstant(ListeningHistory.ZONE).toEpochMilli();
-        long end = target.plusDays(1)
-                .atStartOfDay()
-                .toInstant(ListeningHistory.ZONE)
-                .toEpochMilli();
-        var tracks = expired
-                ? List.<ListeningHistory.Track>of()
-                : history.entries.values().stream()
-                        .map(ListeningHistory.Entry::track)
-                        .filter(t -> t.time() >= start && t.time() < end)
-                        .sorted(Comparator.comparingLong(ListeningHistory.Track::time)
-                                .reversed()
-                                .thenComparing(ListeningHistory.Track::id))
-                        .toList();
+        var tracks = expired ? List.<ListeningHistory.Track>of() : stats.tracks(target);
         int number = Math.min(Integer.parseInt(page), Math.max(1, (tracks.size() + PAGE_SIZE - 1) / PAGE_SIZE));
-        var rows = tracks.stream()
-                .skip((long) (number - 1) * PAGE_SIZE)
-                .limit(PAGE_SIZE)
+        int offset = (number - 1) * PAGE_SIZE;
+        var rows = tracks.subList(offset, Math.min(offset + PAGE_SIZE, tracks.size())).stream()
                 .map(t -> new Play(
                         t.time(),
                         t.title(),

@@ -40,6 +40,49 @@ class ListeningHistoryTest {
     }
 
     @Test
+    void limitedTakesPrecedenceOverPartialWithoutHidingMissingDays() {
+        var h = new ListeningHistory();
+        for (boolean limited : List.of(false, true)) {
+            var row = new ListeningHistory.Day("2024-02-01", limited ? 0L : 15L, null, null, limited);
+            h.mergeReport(FEB, new ListeningHistory.Report("2024-02", false, List.of(row)), null, "a", NOW);
+        }
+        var coverage = h.page(1, TODAY).coverage();
+        assertThat(h.dates.get("2024-02-01").day().music()).isEqualTo(15);
+        assertThat(coverage.issues()).containsEntry("2024-02", "limited");
+        assertThat(coverage.gaps()).containsExactly(new ListeningHistory.Span("2024-02-02", "2024-02-29"));
+    }
+
+    @Test
+    void deferTomorrowAndFilterExistingFutureRowsAcrossMonthAndYearBoundaries() {
+        for (var tomorrow : List.of(TODAY, LocalDate.of(2025, 1, 1))) {
+            var today = tomorrow.minusDays(1);
+            long edge = tomorrow.atStartOfDay().toInstant(ListeningHistory.ZONE).toEpochMilli();
+            var h = new ListeningHistory();
+            h.collect(batch(edge), "a", edge - 1, false);
+            assertThat(h.entries).isEmpty();
+            assertThat(h.recentError).isNull();
+            assertThat(h.skipped).isOne();
+            h.collect(batch(edge, edge - 2), "a", edge - 1, false);
+            assertThat(h.entries).hasSize(1);
+            assertThat(h.received).isOne();
+            h.collect(batch(edge, edge - 2), "a", edge + 1, false);
+            assertThat(h.added).isOne();
+            assertThat(h.entries).hasSize(2);
+            // An archive from 1.2.0 can already contain tomorrow's first play.
+            assertThat(h.page(1, today).total()).isOne();
+            assertThat(new ListeningStatistics(h, today).tracks(null)).hasSize(1);
+            assertThat(new ListeningStatistics(h, tomorrow).tracks(null)).hasSize(2);
+            var future = new ListeningHistory();
+            future.collect(batch(edge), "a", edge, false);
+            var stats = new ListeningStatistics(future, today);
+            assertThat(stats.artists("history", null, "1", MusicArchive.empty()).total())
+                    .isZero();
+            assertThat(stats.annual(null)).isNotNull();
+            assertThat(stats.tracks(null)).isEmpty();
+        }
+    }
+
+    @Test
     void observesReplaysAcrossMidnightDeduplicatesOverlapsAndKeepsSummariesOnExpiry() {
         var h = new ListeningHistory();
         var b = batch(MIDNIGHT - 1, MIDNIGHT, MIDNIGHT + 1, MIDNIGHT + 1);

@@ -153,7 +153,9 @@ final class ListeningYear {
                 reported + observations.days() == 0 ? null : active);
         var years = new TreeSet<String>(Comparator.reverseOrder());
         years.addAll(h.footprints.keySet());
-        h.summaries.keySet().forEach(date -> years.add(date.substring(0, 4)));
+        h.summaries.keySet().stream()
+                .filter(date -> date.compareTo(series.today()) <= 0)
+                .forEach(date -> years.add(date.substring(0, 4)));
         h.expiredDays.keySet().forEach(date -> years.add(date.substring(0, 4)));
         h.dates.keySet().forEach(date -> years.add(date.substring(0, 4)));
         return new Report(

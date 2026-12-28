@@ -68,3 +68,19 @@ test('current month uses the realtime source with UTC+8 boundaries', async () =>
   assert.equal(result.month.live,true)
   assert.equal(result.month.days[0].limited,true)
 })
+
+test('clock skew must not insert a play from the next Beijing day', async t => {
+  for (const boundary of ['2024-03-01', '2025-01-01']) {
+    const midnight = Date.parse(boundary+'T00:00:00+08:00')
+    const song = time => ({ resourceId: 7, playTime: time, data: { id: 7, name: 'Song' } })
+    const next = song(midnight+10000)
+    const lookup = list => read({record_recent_song:async()=>ok({list})},{history:true})
+    const clock = t.mock.method(Date, 'now', () => midnight-20000)
+    const before = await lookup([song(midnight-1),next])
+    assert.deepEqual(before.recent.plays.map(t=>t.time),[midnight-1])
+    assert.equal(before.recent.skipped,1)
+    assert.deepEqual((await lookup([next])).recent,{plays:[],skipped:1})
+    clock.mock.restore()
+    assert.equal((await lookup([next])).recent.plays[0].time,midnight+10000)
+  }
+})

@@ -3,15 +3,16 @@
   <h1>网易云音乐档案</h1>
   <p>在 Halo 博客里，分享最近听过的歌，回看一整年的听歌日历。</p>
   <p>
-    <a href="./gradle.properties"><img alt="插件版本 1.2.0" src="https://github.com/user-attachments/assets/1df01b56-632e-4050-b776-2a5d3fc8fbf9"></a>
+    <a href="./gradle.properties"><strong>v1.2.1</strong></a>
     <a href="./src/main/resources/plugin.yaml"><img alt="Halo 2.27.0 及以上" src="https://github.com/user-attachments/assets/4e850969-ab6f-4a48-9189-e7bb29d2bf09"></a>
     <a href="./build.gradle"><img alt="Java 21" src="https://github.com/user-attachments/assets/193b7309-05cf-4528-a1d3-4bdd767d5ea5"></a>
     <a href="./LICENSE"><img alt="GPL-3.0" src="https://github.com/user-attachments/assets/1e4324a2-22c3-4048-87d7-aab7b01743dd"></a>
   </p>
   <p>
     <strong><a href="https://isaca.cc/music">在线演示</a></strong> ·
-    <a href="https://github.com/JoyXiyangyang/plugin-netease-music/releases/tag/v1.2.0">下载 v1.2.0</a> ·
-    <a href="#安装与部署">安装与部署</a> ·
+    <a href="https://github.com/JoyXiyangyang/plugin-netease-music/releases">下载已发布版本</a> ·
+    <a href="#安装与部署">快速安装</a> ·
+    <a href="#手动部署与开发者说明">手动部署</a> ·
     <a href="#设置公开范围">公开范围</a> ·
     <a href="#主题与接口">主题与接口</a> ·
     <a href="#常见问题">常见问题</a> ·
@@ -20,6 +21,9 @@
 </div>
 
 在 Halo 控制台用网易云音乐 App 扫码绑定账号，插件会把个人资料、排行、歌单和听歌记录同步到本站。你可以只在后台查看，也可以在 `/music` 分享一部分内容，或让主题在首页放一张「本周常听」歌单。
+
+> [!IMPORTANT]
+> **安装插件后，还要在服务器上部署一次私有授权服务 `netease-bridge`，才能扫码和同步。** [快速安装](#安装与部署) · [检查已有服务](./docs/deployment.md#先查现状)
 
 **[打开演示站](https://isaca.cc/music)** 查看实际效果。页面布局和可见栏目由站点主题与公开设置决定。下面的截图均来自使用模拟数据的测试站。
 
@@ -55,85 +59,47 @@
 | 年度报告 | 回看活跃天数、每月收听、24 小时分布、歌曲与歌手榜单，另可手动同步网易云历年足迹 |
 | 页面与主题 | 自带适配手机和桌面的 `/music` 模板，跟随系统切换深浅色。支持主题覆盖、公开 REST API 和 Finder |
 
-> [!IMPORTANT]
-> **使用前需要部署随项目提供的私有授权服务 `netease-bridge`。** 只上传插件 JAR 无法完成扫码和同步。插件通过社区接口读取本人授权的数据，仅展示音乐资料和统计，不提供音频、播放地址或下载功能。
+插件通过社区接口读取本人授权的数据，仅展示音乐资料和统计，不提供音频、播放地址或下载功能。
 
 ## 安装与部署
 
-### 准备环境
+### 1. 在 Halo 安装插件
 
-| 环境 | 要求 |
-| --- | --- |
-| Halo | 单实例，最低 2.27.0。项目在 2.27.0 和 2.28.0 上做过安装与兼容测试 |
-| 部署工具 | Docker Compose v2、Node.js 24、支持 `-addext` 的 OpenSSL。正式站点的控制台应使用 HTTPS |
-| 从源码构建 | 额外准备 JDK 21 和 npm，将 `JAVA_HOME` 指向 JDK 21。项目已配置 Gradle Wrapper 9.4.0 和 pnpm 10.33.0 |
-| 账号 | 能用网易云音乐 App 扫码确认的本人账号，以及有权管理插件和音乐账号的 Halo 用户 |
+在 [Halo 应用市场](https://www.halo.run/store/apps/app-orlmgsnw)安装「网易云音乐档案」，或下载 [v1.2.1 插件 JAR](https://github.com/JoyXiyangyang/plugin-netease-music/releases/download/v1.2.1/plugin-netease-music-1.2.1.jar)，在「系统 → 插件 → 安装 → 本地上传」中安装并启用。已经装好的用户从第 2 步开始。以前成功扫码过？先点「检查登录状态」，检查成功就可以直接同步，**不用重装**。
 
-### 1. 准备插件和部署文件
+### 2. 在服务器上运行一次安装命令
 
-**首次安装**推荐从 [GitHub Release v1.2.0](https://github.com/JoyXiyangyang/plugin-netease-music/releases/tag/v1.2.0) 下载[完整部署包](https://github.com/JoyXiyangyang/plugin-netease-music/releases/download/v1.2.0/plugin-netease-music-1.2.0.zip)和 [SHA256SUMS](https://github.com/JoyXiyangyang/plugin-netease-music/releases/download/v1.2.0/SHA256SUMS)。按发行说明核对校验值后解压，在解压目录继续第 2 步，无需编译。
+适用于 Linux 上由 Docker Compose 管理的单个 Halo 站点，含符合条件的 1Panel 安装。先备份站点，打开服务器终端，用管理员账号（root）执行。安装时 Halo 会短暂重启。**下面两种方式只选一种。**
 
-已部署同版本私有授权服务的站点可单独下载[插件 JAR](https://github.com/JoyXiyangyang/plugin-netease-music/releases/download/v1.2.0/plugin-netease-music-1.2.0.jar)。Halo 控制台只上传 JAR。GitHub 自动生成的 Source code 压缩包仅含源码。
+> 以下两种方式都使用 [v1.2.1 安装器](https://github.com/JoyXiyangyang/plugin-netease-music/releases/download/v1.2.1/halo-netease.pyz)。已有正常运行的授权服务时，无需重复安装。
 
-<details>
-<summary>从源码构建插件和完整部署包</summary>
+**方式一 · 服务器能访问 GitHub**
 
-在终端执行以下命令。首次构建会下载依赖。
+复制下面这一行到服务器终端执行。命令会下载并校验安装文件，校验失败会停止。
 
 ```bash
-git clone --branch v1.2.0 https://github.com/JoyXiyangyang/plugin-netease-music.git
-cd plugin-netease-music
-./gradlew clean releaseBundle
+(f=$(mktemp) && trap 'rm -f -- "$f"' EXIT && curl -fsSL --proto '=https' 'https://github.com/JoyXiyangyang/plugin-netease-music/releases/download/v1.2.1/halo-netease.pyz' -o "$f" && echo "defe908971706cbfbffef66d3bfcc9dbcce17807587f56406b05f74dea67b67b  $f" | sha256sum -c - && python3 -I "$f")
 ```
 
-Windows PowerShell 将最后一条换成 `.\gradlew.bat clean releaseBundle`。构建成功后可直接在项目根目录继续部署。
+**方式二 · 服务器不能访问 GitHub**
 
-| 产物 | 用途 |
-| --- | --- |
-| `build/libs/plugin-netease-music-1.2.0.jar` | 在 Halo 控制台上传 |
-| `build/distributions/plugin-netease-music-1.2.0.zip` | 包含 JAR、部署配置、文档和源码，可复制到目标主机部署 |
-| `build/distributions/SHA256SUMS` | 核对 JAR 和完整 ZIP 的 SHA-256 校验值 |
-
-</details>
-
-### 2. 部署私有授权服务
-
-按站点情况选择下面一种方式。服务通过专用 Docker 网络与 Halo 通信。只有 Halo 需要对外提供访问，**请勿向公网映射 `13002` 端口**。
-
-#### 已有 Halo 站点
-
-1. 备份数据库、Halo 工作目录和现有 Compose 配置。升级时一并保留原有的 `.netease-secrets/`。
-2. 首次安装运行 `node deploy/netease-api/init-secrets.cjs`。Windows PowerShell 使用 `.\deploy\netease-api\init-secrets.ps1`。脚本在项目根目录生成存储密钥、服务令牌和证书。
-3. 参考 [halo.compose.yaml](./deploy/netease-api/halo.compose.yaml)，将示例中的 `halo228` 对应到你现有的 Halo 服务。保留原项目名、网络和数据卷，按实际路径调整构建目录与密钥挂载。
-4. 按[已有站点的合并与启动说明](./deploy/netease-api/README.md#halo-账号绑定)检查合并后的 `docker compose config`，确认只有原来的 Halo 服务和需要新增的授权服务，再重建并启动。Linux 上注意容器用户的文件读取权限。
-5. 确认 `netease-bridge` 健康，Halo 能在专用网络中访问 `https://netease-bridge:13002`，然后[上传插件](#上传插件并绑定账号)。
-
-已有站点无需启动下面的示例站点。项目中的匿名查询服务和一次性扫码测试页也无需启动。
-
-#### 全新本地测试站
-
-以下命令创建独立的 Halo 2.28.0 测试站和授权服务。请在独立目录中操作，避免复用正式站点的密钥或数据卷。
+在能访问 GitHub 的电脑上下载 [halo-netease.pyz](https://github.com/JoyXiyangyang/plugin-netease-music/releases/download/v1.2.1/halo-netease.pyz)，可用 [SHA256SUMS](https://github.com/JoyXiyangyang/plugin-netease-music/releases/download/v1.2.1/SHA256SUMS) 核对文件。把文件原样上传到服务器，例如通过 1Panel 的文件管理上传到 `/root`。在文件所在目录打开终端，执行下面这一行。无需解压，也不要把它上传到 Halo 插件管理页。
 
 ```bash
-node deploy/netease-api/init-secrets.cjs
-docker compose -p halo-music --project-directory . -f deploy/netease-api/standalone.compose.yaml -f deploy/netease-api/halo.compose.yaml up -d --build --wait halo228 netease-bridge
+python3 -I halo-netease.pyz
 ```
 
-Windows PowerShell 将第一条换成 `.\deploy\netease-api\init-secrets.ps1`。打开 [本机 Halo 安装向导](http://127.0.0.1:18090/)，设置站点信息和管理员。容器刚启动时，可能需要稍等片刻才能访问。
+两种方式使用同一个安装器。核对终端显示的站点，确认备份后输入 `yes`。看到「部署已完成」即可回到 Halo。若提示无法识别站点，请停下并查看[手动部署说明](./docs/deployment.md#手动部署与开发者说明)，不要删除原有目录或密钥。
 
-停止测试站并保留数据卷可执行以下命令。切换 Halo 版本或端口请参考[本地站点说明](./docs/release.md#全新本地站点)。
+> 服务器需有 Python 3.8+、OpenSSL 和 Docker Compose 2.24+。方式二省去了服务器访问 GitHub 的步骤。首次构建仍需访问 Docker 镜像仓库和 npm，同步时需要能连接网易云。
 
-```bash
-docker compose -p halo-music --project-directory . -f deploy/netease-api/standalone.compose.yaml -f deploy/netease-api/halo.compose.yaml stop
-```
+### 3. 回到 Halo 扫码
 
-### 上传插件并绑定账号
+1. 打开 **内容 → 音乐档案**，点击「扫码绑定」。用网易云音乐 App 扫码，核对手机上的登录提示并确认。
+2. 点击「检查登录状态」，确认账号无误。在「本地快照」点击 **立即同步**，查看更新时间和结果。
+3. 想自动更新时，选择「同步周期」并点击「保存周期」。默认仅手动同步。
 
-1. 在 Halo 控制台打开 **系统 → 插件 → 安装 → 本地上传**，选择构建得到的 JAR，启用「网易云音乐档案」。
-2. 打开 **内容 → 音乐档案**（`/console/netease-music`），点击「扫码绑定」，用网易云音乐 App 扫码，核对手机上的登录提示并确认。
-3. 绑定后点击「检查登录状态」，确认账号无误。在「本地快照」点击 **立即同步**，查看各项更新时间和结果。
-4. 需要自动更新时，选择「同步周期」并点击「保存周期」。默认仅手动，可选每 15 分钟、30 分钟、1 小时、6 小时或每天。「每分钟」仅用于短时测试。
-5. 首次绑定后内容默认私密。只想自己查看，到这里就可以了。要让访客访问 `/music`，继续设置公开范围。
+首次绑定后内容默认私密。只想自己查看，到这里就可以了。要让访客访问 `/music`，继续设置公开范围。
 
 ## 设置公开范围
 
@@ -163,7 +129,10 @@ docker compose -p halo-music --project-directory . -f deploy/netease-api/standal
 
 「立即同步」会请求网易云，更新个人资料、周榜、历史榜、公开歌单、喜欢的音乐以及可用的最近播放和月报。「刷新快照」只重新读取本站数据。访客浏览档案页、请求 API 或使用主题 Finder 都不会触发同步。
 
-- **更新失败时**，临时网络故障、限流或格式异常会保留相应分类上次成功的快照。同步成功的空榜会替换旧榜。上游明确拒绝访问时，插件会清除对应的数据和授权。
+同步周期可选每 15 分钟、30 分钟、1 小时、6 小时或每天。「每分钟」仅用于短时测试。
+
+- **快照更新失败时**，临时网络故障、限流或格式异常会保留上次成功的快照。同步成功的空榜会替换旧榜。网易云明确拒绝资料、一周排行、历史排行、歌单或喜欢的音乐时，插件清除对应的快照并撤回三个入口的相关授权。
+- **听歌历史更新失败时**，如果账号登录仍有效，仅最近播放或月报被拒绝，已有历史与公开授权会保留。旧记录及据此计算的歌手榜、趋势和年报仍可能按原授权展示。需要停止分享时，请在「设置公开范围」逐列撤回相关项目。歌曲的「历史排行」与逐次播放记录分开处理。
 - **补录往月数据时**，打开「最近播放 → 历史管理与补录」，选择起止月，点击「补录汇总」。每批最多 12 个月，重复补录同一天会更新已有值。补录能补齐可用的分日报表，无法还原逐首曲目和播放时间。
 - **回看某一年时**，在「年度听歌报告」切换年份。「刷新报告」读取本地历史。需要对照网易云的历年汇总时，点击「同步历年足迹」。足迹、分日报表和本站采集的播放记录分别显示。
 - **管理明细时**，默认保留含今天在内的 90 个自然日，可以改为 30、90、180、365 天或永久。明细过期后仍保留日汇总和年度统计。延长保留期无法找回已清理的记录。
@@ -244,6 +213,8 @@ curl -i "http://127.0.0.1:18090/apis/api.netease-music.halo.run/v1alpha1/tracks/
 
 **升级前**，先备份数据库、工作目录、原密钥、旧版插件和部署配置。使用新版本的部署文件重建 `netease-bridge`，保留原项目名、挂载路径和密钥，再在控制台上传新版 JAR。刷新后台，核对绑定、历史、同步周期和三列授权，最后用无痕窗口检查访客页面。
 
+从 1.2.0 升级到 **1.2.1** 会保留原账号、历史和授权。新版本复用历史索引，修正跨日记录、补录状态与公开历史接口的错误码。详见[升级说明](./docs/release.md)。
+
 从 1.1.1 升级至 1.2.0 会保留原来的公开范围，四项年报详情默认关闭。若要回退，先清空这些详情并保存。使用自定义主题模板时请一并检查模板版本。完整步骤见[安装、升级与回退](./docs/release.md)。
 
 **登录失效或主动解绑** 时请注意以下差别。
@@ -257,14 +228,85 @@ curl -i "http://127.0.0.1:18090/apis/api.netease-music.halo.run/v1alpha1/tracks/
 | 现象 | 建议检查 |
 | --- | --- |
 | 启用插件后找不到菜单 | 刷新控制台，确认插件已启用，当前用户拥有「管理音乐账号」权限 |
-| 扫码失败或提示授权服务未就绪 | 检查 `netease-bridge` 容器健康状态、专用网络、密钥挂载权限和证书有效期。二维码过期后重新生成 |
+| 扫码失败或提示授权服务未就绪 | 按[部署自查](./docs/deployment.md#先查现状)确认容器状态，再检查[网络、密钥挂载和证书](./docs/deployment.md#故障排查)。二维码过期后重新生成 |
 | 后台有数据，`/music` 却返回 404 | 检查「档案页」列是否已确认公开至少一项有快照的主数据。仅勾选封面、次数或具体时间无法生成页面 |
 | 页面有周榜，接口却返回 404 | 周榜还需在 REST API 列单独授权。主题使用 Finder 时检查 Finder 列 |
 | 年报只有汇总，缺少榜单或小时图 | 检查档案页下方四项年报详情、主题模板版本以及该年是否有播放记录。单靠月报无法推算曲目或时段 |
 | 更新后页面样式没变化 | 检查主题是否有同名模板覆盖，确认本地 CSS、SVG 可访问，并刷新主题和代理缓存 |
 | 迁移后无法读取绑定信息 | 核对原始 `storage.key` 与数据库是否匹配，同时恢复历史目录。新生成的密钥无法读取旧数据 |
 
+## 手动部署与开发者说明
+
+已完成快速安装的用户可以跳过本节。已有站点请先看[手动接入教程](./docs/deployment.md#手动部署与开发者说明)。手动部署和自动安装选择一种即可。使用安装器的站点请按[安装器维护说明](./docs/deployment.md#安装器维护)处理重建和备份。
+
+### 准备环境
+
+| 环境 | 要求 |
+| --- | --- |
+| Halo | 单实例，最低 2.27.0。项目在 2.27.0 和 2.28.0 上做过安装与兼容测试 |
+| 部署工具 | Docker Compose v2、Node.js 24、支持 `-addext` 的 OpenSSL。正式站点的控制台应使用 HTTPS |
+| 从源码构建 | 额外准备 JDK 21 和 npm，将 `JAVA_HOME` 指向 JDK 21。项目已配置 Gradle Wrapper 9.4.0 和 pnpm 10.33.0 |
+| 账号 | 能用网易云音乐 App 扫码确认的本人账号，以及有权管理插件和音乐账号的 Halo 用户 |
+
+### 准备插件和部署文件
+
+**首次安装**建议下载 [v1.2.1 完整部署包](https://github.com/JoyXiyangyang/plugin-netease-music/releases/download/v1.2.1/plugin-netease-music-1.2.1.zip)和 [SHA256SUMS](https://github.com/JoyXiyangyang/plugin-netease-music/releases/download/v1.2.1/SHA256SUMS)。按发行说明核对校验值后解压，在解压目录继续部署私有授权服务，无需编译。
+
+已部署同版本私有授权服务的站点可单独下载 [插件 JAR](https://github.com/JoyXiyangyang/plugin-netease-music/releases/download/v1.2.1/plugin-netease-music-1.2.1.jar)。在 Halo 控制台打开「系统 → 插件 → 安装 → 本地上传」，只选择 JAR 并启用插件。GitHub 自动生成的 Source code 压缩包仅含源码。
+
+<details>
+<summary>从源码构建插件和完整部署包</summary>
+
+在终端执行以下命令。首次构建会下载依赖。已有本版源码时，进入项目目录后直接执行构建命令。
+
+```bash
+git clone --branch v1.2.1 https://github.com/JoyXiyangyang/plugin-netease-music.git
+cd plugin-netease-music
+./gradlew clean releaseBundle
+```
+
+Windows PowerShell 将最后一条换成 `.\gradlew.bat clean releaseBundle`。构建成功后可直接在项目根目录继续部署。
+
+| 产物 | 用途 |
+| --- | --- |
+| `build/libs/plugin-netease-music-1.2.1.jar` | 在 Halo 控制台上传 |
+| `build/distributions/plugin-netease-music-1.2.1.zip` | 包含 JAR、部署配置、文档和源码，可复制到目标主机部署 |
+| `build/distributions/SHA256SUMS` | 核对 JAR 和完整 ZIP 的 SHA-256 校验值 |
+
+</details>
+
+### 部署私有授权服务
+
+按站点情况选择下面一种方式。服务通过专用 Docker 网络与 Halo 通信。只有 Halo 需要对外提供访问，**请勿向公网映射 `13002` 端口**。
+
+#### 已有 Halo 站点
+
+1. 备份数据库、Halo 工作目录和原编排配置。按[准备部署包](./docs/deployment.md#准备部署包)初始化密钥并核对权限。已有密钥的站点沿用原文件。
+2. 按[已有站点教程](./docs/deployment.md#已有站点)单独构建并启动 `netease-bridge`。在原 Halo 服务中追加专用网络和三个只读文件挂载，保留原来的数据库、网络和数据卷。
+3. 检查容器健康状态、网络成员和挂载。Halo 在专用网络中访问 `https://netease-bridge:13002`。继续[绑定账号](./docs/deployment.md#绑定账号与公开页面)。
+
+已有站点无需启动下面的示例站点。项目中的匿名查询服务和一次性扫码测试页也无需启动。
+
+#### 全新本地测试站
+
+以下命令创建独立的 Halo 2.28.0 测试站和授权服务。请在独立目录中操作，避免复用正式站点的密钥或数据卷。Linux 请在初始化后、启动前核对[文件权限](./docs/deployment.md#linux-文件权限)。完整步骤见[本地试用](./docs/deployment.md#本地试用)。
+
+```bash
+node deploy/netease-api/init-secrets.cjs
+docker compose -p halo-music --project-directory . -f deploy/netease-api/standalone.compose.yaml -f deploy/netease-api/halo.compose.yaml up -d --build --wait halo228 netease-bridge
+```
+
+Windows PowerShell 将第一条换成 `.\deploy\netease-api\init-secrets.ps1`。打开 [本机 Halo 安装向导](http://127.0.0.1:18090/)，设置站点信息和管理员。容器刚启动时，可能需要稍等片刻才能访问。
+
+停止测试站并保留数据卷可执行以下命令。切换 Halo 版本或端口请参考[本地站点说明](./docs/release.md#全新本地站点)。
+
+```bash
+docker compose -p halo-music --project-directory . -f deploy/netease-api/standalone.compose.yaml -f deploy/netease-api/halo.compose.yaml stop
+```
+
 ## 开发与测试
+
+快速安装器使用 Python 标准库打包。执行 `python3 deploy/installer/build.py` 生成 `build/distributions/halo-netease.pyz`，用 `python3 -B deploy/installer/test_install.py` 测试。打包与发布检查见[安装器维护](./docs/deployment.md#安装器维护)。
 
 后端使用 Java 21 和 Halo 插件 API，控制台使用 Vue 3、TypeScript 和 Vite，私有授权服务基于 Node.js。以下命令在仓库根目录执行，Windows 使用 `.\gradlew.bat` 代替 `./gradlew`。
 

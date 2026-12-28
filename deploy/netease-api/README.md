@@ -1,21 +1,30 @@
-# 网易云音乐元数据服务
+# 网易云音乐授权服务与联调工具
 
-使用社区项目 [NeteaseCloudMusicApi 4.34.1](https://www.npmjs.com/package/NeteaseCloudMusicApi/v/4.34.1) 的 Node.js 接口。容器在它外面提供一组只读 HTTP 路由，供 Halo 联调使用。这个第三方服务与网易云官方开放平台无关。
+**安装 Halo 插件请先读[完整部署教程](../../docs/deployment.md)。** 正式绑定使用 `netease-bridge`，它通过社区项目 [NeteaseCloudMusicApi 4.34.1](https://www.npmjs.com/package/NeteaseCloudMusicApi/v/4.34.1) 访问上游。这个第三方服务与网易云官方开放平台无关。
+
+| 需求 | 正确入口 |
+| --- | --- |
+| 在已有 Halo 上快速安装 | [从 GitHub 在线运行或手动上传安装文件](../../docs/deployment.md#快速安装) |
+| 已有 1Panel 或 Compose 站点，想自行管理部署 | [手动接入原站](../../docs/deployment.md#已有站点)，只新增授权服务 |
+| 从零试用 Halo 和插件 | [本地试用](../../docs/deployment.md#本地试用)，同时启动 `halo228` 与 `netease-bridge` |
+| 只想确认之前部署的授权服务还在不在 | [检查现有服务](../../docs/deployment.md#先查现状)，先保留现有密钥和绑定 |
+| 开发时单独联调社区接口 | 本目录的 `compose.yaml` 默认只启动匿名查询服务，`account` 仅供一次性诊断。这两项都不能完成 Halo 后台绑定 |
 
 ## Halo 账号绑定
 
-首次搭建本地站点可直接使用[独立站点示例](../../docs/release.md#全新本地站点)。以下说明适用于已有 Halo 站点。
+大多数站长可直接按[部署教程](../../docs/deployment.md)操作。以下保留同一 Compose 项目合并配置的用法。已经单独部署授权服务的站点无需再做一次。
 
 正式绑定使用 `bridge` 镜像阶段。Halo 和授权服务通过同一台主机的专用 Compose 网络连接，固定目标为 `https://netease-bridge:13002`。授权服务不向宿主机发布端口。插件只信任部署时挂载的服务证书，并为每次请求附加服务令牌。只有健康检查可匿名访问。不要将授权服务暴露在公网或接入额外的共享网络。
 
-需要 Node.js、OpenSSL 及 Docker Compose。以下命令从插件根目录运行。假设站点的 Compose 文件为 `compose.yaml`，其中 Halo 服务名为 `halo228`。已有站点应保留原项目名、数据卷和网络，将 [halo.compose.yaml](./halo.compose.yaml) 的服务名与挂载路径对应到自己的配置。合并前用 `docker compose config` 核对输出。
+以下 PowerShell 示例仅适用于原 `compose.yaml`、`deploy/` 和 `.netease-secrets/` 同属一个项目根目录，且原 Halo 服务名为 `halo228`、使用默认网络的情况。请沿用原项目名和环境配置，保留原数据卷和网络。其他站点需要适配 [halo.compose.yaml](./halo.compose.yaml) 的服务名、挂载和构建路径。多文件合并时请注意 [Compose 的路径解析规则](https://docs.docker.com/compose/how-tos/multiple-compose-files/merge/)。仅首次安装时初始化密钥，先检查服务列表，确认没有多出第二套 Halo 后再启动。
 
 ```powershell
 .\deploy\netease-api\init-secrets.ps1
+docker compose --project-directory . -f compose.yaml -f deploy/netease-api/halo.compose.yaml config --services
 docker compose --project-directory . -f compose.yaml -f deploy/netease-api/halo.compose.yaml up -d --build --wait halo228 netease-bridge
 ```
 
-首次执行会在插件根目录生成 Git 已忽略的 `.netease-secrets/`。再次运行保留原文件。Windows 脚本取消该目录继承的访问权限，授权给当前目录所有者、系统和管理员组。Linux 或 macOS 请将第一条命令改为 `node deploy/netease-api/init-secrets.cjs`。在 Linux 上，Compose 的文件挂载保留宿主机权限，需确保容器用户 `node`（UID 1000）能读 `bridge.token`、`bridge.key` 和 `bridge.crt`，Halo 进程能读 `storage.key`、`bridge.token` 和 `bridge.crt`。不要给其他用户开启通用读取权限。正式站点需为控制台配置 HTTPS。
+首次执行会在插件根目录生成 Git 已忽略的 `.netease-secrets/`。再次运行保留已存在的有效文件。Windows 脚本取消该目录继承的访问权限，授权给当前目录所有者、系统和管理员组。Linux 或 macOS 请将第一条命令改为 `node deploy/netease-api/init-secrets.cjs`。启动前核对 [Linux 文件权限](../../docs/deployment.md#linux-文件权限)和 [Compose 密钥挂载](https://docs.docker.com/compose/how-tos/use-secrets/)。正式站点需为控制台配置 HTTPS。
 
 | 文件 | 用途 |
 | --- | --- |
@@ -37,7 +46,7 @@ docker compose --project-directory . -f compose.yaml -f deploy/netease-api/halo.
 
 ## 私有同步
 
-使用新版插件前，先按上面的命令重新构建 `netease-bridge`。它通过私有 `POST /sync` 处理同步，每轮先验证登录归属，再调用固定的个人资料、排行、歌单与喜欢的音乐接口。无需为控制台用户配置服务 URL。匿名容器和临时诊断页没有这个入口。
+使用新版插件前，先按[原部署方式](../../docs/deployment.md#升级与恢复)重新构建 `netease-bridge`。它通过私有 `POST /sync` 处理同步，每轮先验证登录归属，再调用固定的个人资料、排行、歌单与喜欢的音乐接口。无需为控制台用户配置服务 URL。匿名容器和临时诊断页没有这个入口。
 
 定时与手动任务在同一插件实例中互斥，更新使用 Halo 的资源版本。当前适合单实例 Halo 部署，多副本需额外协调避免重复向上游请求。每轮有超时限制，触发限流后停止该轮剩余请求。每个榜单最多 100 项，歌单每页 50 项、最多 20 页，喜欢的音乐最多 10000 个 ID。各类数据还有独立字节上限。超过限制时提示该类同步失败并保留原快照，不用不完整的前几页替换全量数据。
 
